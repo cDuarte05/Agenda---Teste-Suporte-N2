@@ -1,0 +1,39 @@
+:root { font-family: Inter, system-ui, sans-serif; color: #162d2a; background: #f3f7f6; font-synthesis: none; --p-primary-color: #17634b; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #17634b; text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid #17634b; outline-offset: 3px; }
+.largura { width: min(100% - 2rem, 64rem); margin-inline: auto; }
+.cabecalho { background: white; border-bottom: 1px solid #dce7e4; }
+.barra { display: flex; min-height: 4rem; justify-content: space-between; align-items: center; }
+.marca { font-size: 1.25rem; font-weight: 700; }
+.marca strong { color: #17634b; }
+main { padding: clamp(1.5rem, 5vw, 4rem) 0; }
+h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.75rem); letter-spacing: -.045em; }
+.titulo { display: flex; justify-content: space-between; align-items: end; gap: .9rem; flex-wrap: wrap; }
+.titulo p { margin: .5rem 0 0; color: #425c55; }
+.painel { background: white; border: 1px solid #dce7e4; border-radius: 1rem; box-shadow: 0 .4rem 1.8rem #16352b0a; overflow: hidden; }
+.retorno { color: #17634b; min-height: 1.25rem; margin: .8rem 0; }
+.busca { display: flex; padding: 1rem; gap: .65rem; }
+.busca input { flex: 1; min-width: 0; }
+.lista { list-style: none; padding: 0; margin: 0; }
+.contato { display: grid; grid-template-columns: 2.65rem minmax(0, 1fr) minmax(8rem, auto) auto; gap: 1rem; align-items: center; padding: 1rem; border-top: 1px solid #e4eeeb; }
+.iniciais { display: grid; place-items: center; background: #e6f4ee; color: #17634b; width: 2.65rem; aspect-ratio: 1; border-radius: 50%; font-weight: 700; }
+.identificacao { display: grid; gap: .25rem; overflow-wrap: anywhere; }
+.acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .45rem; }
+.estado { padding: 1rem; color: #425c55; }
+.paginacao { border-top: 1px solid #e4eeeb; display: flex; justify-content: space-between; align-items: center; padding: .65rem; gap: .25rem; }
+.acesso { max-width: 27rem; margin: 1rem auto; padding: 1.5rem; }
+.acesso h1 { font-size: 2rem; }
+.formulario, .campo { display: grid; gap: .55rem; }
+.formulario { gap: 1rem; margin-top: 1rem; }
+.campo input { width: 100%; }
+.campo label { font-weight: 600; }
+.erro { color: #a21c32; }
+.dialogo { width: min(30rem, calc(100vw - 2rem)); }
+.diagnostico { font-size: .85rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .contato { grid-template-columns: 2.65rem minmax(0, 1fr); gap: .6rem; }
+  .telefone, .contato .acoes { grid-column: 2; }
+  .contato .acoes { justify-content: flex-start; }
+}

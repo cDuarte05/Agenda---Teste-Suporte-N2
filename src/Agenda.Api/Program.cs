@@ -41,6 +41,8 @@ construtor.Services.AddSwaggerGen();
 
 var aplicacao = construtor.Build();
 aplicacao.UseExceptionHandler();
+aplicacao.UseDefaultFiles();
+aplicacao.UseStaticFiles();
 if (aplicacao.Environment.IsDevelopment() || demonstracao)
 {
     aplicacao.UseSwagger();

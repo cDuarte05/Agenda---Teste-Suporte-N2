@@ -1,0 +1,13 @@
+services:
+  agenda:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Agenda: "Data Source=/dados/agenda.db"
+      Demonstracao: "true"
+    volumes:
+      - agenda-dados:/dados
+volumes:
+  agenda-dados:

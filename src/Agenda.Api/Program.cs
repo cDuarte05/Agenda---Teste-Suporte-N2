@@ -1,0 +1,77 @@
+using Agenda.Api.Contatos;
+using Agenda.Api.Infraestrutura;
+using FluentValidation;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+var construtor = WebApplication.CreateBuilder(args);
+var demonstracao = construtor.Configuration.GetValue<bool>("Demonstracao");
+var conexao = construtor.Configuration.GetConnectionString("Agenda") ?? "Data Source=agenda.db";
+
+construtor.Services.AddControllersWithViews(opcoes => opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+construtor.Services.AddProblemDetails(opcoes => opcoes.CustomizeProblemDetails = contexto =>
+    contexto.ProblemDetails.Extensions["traceId"] = contexto.HttpContext.TraceIdentifier);
+construtor.Services.AddAntiforgery(opcoes => opcoes.HeaderName = "X-CSRF-TOKEN");
+construtor.Services.AddDbContext<BancoDaAgenda>(opcoes => opcoes.UseSqlite(conexao));
+construtor.Services.AddIdentity<IdentityUser, IdentityRole>()
+    .AddEntityFrameworkStores<BancoDaAgenda>();
+construtor.Services.ConfigureApplicationCookie(opcoes =>
+{
+    opcoes.Cookie.HttpOnly = true;
+    opcoes.Cookie.SameSite = SameSiteMode.Strict;
+    opcoes.Cookie.SecurePolicy = demonstracao || construtor.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    opcoes.Events.OnRedirectToLogin = contexto =>
+    {
+        contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    opcoes.Events.OnRedirectToAccessDenied = contexto =>
+    {
+        contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
+construtor.Services.AddScoped<IValidator<DadosContato>, ValidadorDeContato>();
+construtor.Services.AddScoped<IRepositorioDeContatos, RepositorioDeContatos>();
+construtor.Services.AddScoped<ComandosDeContatos>();
+construtor.Services.AddScoped<ConsultasDeContatos>();
+construtor.Services.AddSwaggerGen();
+
+var aplicacao = construtor.Build();
+aplicacao.UseExceptionHandler();
+if (aplicacao.Environment.IsDevelopment() || demonstracao)
+{
+    aplicacao.UseSwagger();
+    aplicacao.UseSwaggerUI(opcoes => opcoes.UseRequestInterceptor(
+        """
+        async (requisicao) => {
+            const url = new URL(requisicao.url, window.location.href);
+            const metodosDeEscrita = ["POST", "PUT", "DELETE", "PATCH"];
+            if (url.origin === window.location.origin && metodosDeEscrita.includes(requisicao.method.toUpperCase())) {
+                const resposta = await fetch("/api/sessao/token");
+                if (!resposta.ok) throw new Error("Não foi possível obter o token antiforgery.");
+                const { token } = await resposta.json();
+                requisicao.headers["X-CSRF-TOKEN"] = token;
+            }
+            return requisicao;
+        }
+        """));
+}
+aplicacao.UseAuthentication();
+aplicacao.UseAuthorization();
+aplicacao.MapControllers();
+aplicacao.MapGet("/health/live", () => Results.Ok());
+aplicacao.MapGet("/health/ready", async (BancoDaAgenda banco, CancellationToken cancelamento) =>
+    await banco.Database.CanConnectAsync(cancelamento) ? Results.Ok() : Results.StatusCode(503));
+
+await using (var escopo = aplicacao.Services.CreateAsyncScope())
+{
+    await escopo.ServiceProvider.GetRequiredService<BancoDaAgenda>().Database.MigrateAsync();
+    if (demonstracao)
+        await Demonstracao.PrepararAsync(escopo.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>());
+}
+aplicacao.Run();
+
+public partial class Program;

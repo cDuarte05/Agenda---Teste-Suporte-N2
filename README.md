@@ -2,7 +2,23 @@
 
 Agenda telefônica para o desafio técnico de Suporte N2. Cada usuário pode cadastrar, buscar, editar e excluir seus contatos. O projeto também demonstra como investigar uma falha de cadastro e preparar um repasse ao N3.
 
-**Estado atual** — arquitetura e critérios de aceite definidos para a primeira implementação. A aplicação ainda está em planejamento.
+**Estado atual** — API de contatos com persistência, autenticação, Swagger e testes de integração. A interface Vue e o empacotamento Docker estão previstos para as próximas etapas.
+
+## Avaliar a API
+
+Com o SDK .NET 10, inicie o perfil local de demonstração.
+
+```cmd
+dotnet run --project src/Agenda.Api --no-launch-profile -- --Demonstracao=true --urls=http://localhost:8080
+```
+
+Abra `http://localhost:8080/swagger`. Em `POST /api/sessao/entrar`, use `analista@example.com` ou `revisor@example.com`, ambas com a senha fictícia `Agenda-N2!2026`. Depois, execute as rotas de contatos na mesma página. A interface do Swagger solicita o token antiforgery para operações de escrita.
+
+```cmd
+dotnet test --collect "XPlat Code Coverage"
+```
+
+Os testes usam SQLite temporário e aplicam as mesmas migrations da API. O relatório Cobertura fica em `testes/Agenda.Testes/TestResults`.
 
 ## Execução prevista
 

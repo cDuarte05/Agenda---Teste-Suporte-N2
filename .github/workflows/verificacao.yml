@@ -1,0 +1,32 @@
+name: Verificar agenda
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/agenda-web/package-lock.json
+      - run: dotnet test
+      - run: npm ci && npm test
+        working-directory: src/agenda-web
+      - run: docker compose up --build -d
+      - name: Verificar aplicação publicada
+        run: |
+          curl --fail --retry 20 --retry-delay 2 --retry-connrefused http://localhost:8080/health/ready
+          curl --fail --silent http://localhost:8080/ | grep -q 'Agenda N2'
+          curl --fail --silent http://localhost:8080/swagger/v1/swagger.json | grep -q '/api/contatos'
+      - name: Mostrar logs em caso de falha
+        if: failure()
+        run: docker compose logs

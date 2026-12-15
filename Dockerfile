@@ -16,6 +16,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=backend /publicado ./
 COPY --from=frontend /web/dist ./wwwroot/
+COPY infra/supabase-ca.crt ./certificados/supabase-ca.crt
 RUN mkdir /dados && chown app:app /dados
 USER app
 EXPOSE 8080

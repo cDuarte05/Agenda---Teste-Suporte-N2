@@ -4,6 +4,8 @@ O contêiner serve Vue e ASP.NET Core no mesmo endereço. Em nuvem, o EF Core us
 
 ## Projeto Supabase e contêiner
 
+O contêiner inclui a [CA pública do Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). Em conexões ao pooler com `SSL Mode=VerifyFull`, ela permite validar a cadeia TLS e o nome do servidor.
+
 1. Escolher um projeto Supabase separado para a agenda. Na opção **Connect**, obter os parâmetros do pooler em modo **Session**, porta 5432, para acesso por IPv4. Configurar a conexão como segredo do servidor.
 2. Conectar o repositório GitHub ao serviço Railway. O serviço usa o Dockerfile da raiz. Gerar o domínio HTTPS e direcioná-lo para a porta 8080.
 3. Configurar as variáveis abaixo e publicar. Confirmar `/health/ready`, acesso à tela, cadastro por e-mail, CRUD e leitura dos dados após redeploy.

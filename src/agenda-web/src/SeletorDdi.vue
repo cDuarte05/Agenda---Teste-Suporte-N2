@@ -7,11 +7,12 @@ import InputText from 'primevue/inputtext'
 import type { CountryCode } from 'libphonenumber-js'
 import { paises } from './telefone'
 
-const props = defineProps<{ pais: CountryCode; desabilitado?: boolean }>()
+const props = defineProps<{ pais: CountryCode; desabilitado?: boolean; embutido?: boolean }>()
 const emitir = defineEmits<{ selecionar: [CountryCode] }>()
 const aberto = ref(false)
 const expansao = ref(false)
 const movel = ref(false)
+const noFormulario = computed(() => props.embutido && !movel.value)
 const busca = ref('')
 const ordem = ref<'nome' | 'ddi'>('nome')
 const popover = ref<InstanceType<typeof Popover> | null>(null)
@@ -35,12 +36,17 @@ watch(busca, texto => {
 })
 
 async function abrir(evento: MouseEvent) {
+  if (noFormulario.value && expansao.value) {
+    fechar()
+    return
+  }
   disparador.value = evento.currentTarget as HTMLElement
   movel.value = window.matchMedia('(max-width: 640px)').matches
   busca.value = ''
   ordem.value = 'nome'
   expansao.value = true
-  if (movel.value) aberto.value = true
+  if (noFormulario.value) focarBusca()
+  else if (movel.value) aberto.value = true
   else {
     await nextTick()
     popover.value?.show(evento, disparador.value)
@@ -58,7 +64,8 @@ function escolher(pais: CountryCode) {
 }
 
 function fecharPainel() {
-  if (movel.value) aberto.value = false
+  if (noFormulario.value) fechar()
+  else if (movel.value) aberto.value = false
   else popover.value?.hide()
 }
 
@@ -77,11 +84,14 @@ function focarBusca() {
 <template>
   <Button type="button" severity="secondary" outlined :disabled="desabilitado"
     :aria-label="'Selecionar DDI. Atual: ' + atual.nome + ', mais ' + atual.ddi"
-    aria-haspopup="dialog" :aria-expanded="expansao" @click="abrir">
+    :aria-haspopup="noFormulario ? undefined : 'dialog'" :aria-expanded="expansao" @click="abrir">
     <span aria-hidden="true">{{ atual.bandeira }}</span> +{{ atual.ddi }}
   </Button>
-  <component :is="movel ? Dialog : Popover" :ref="el => { if (!movel) popover = el as typeof popover }"
-    v-bind="movel ? { visible: aberto, modal: true, position: 'bottom', header: 'País e DDI', class: 'painel-ddi-movel' }
+  <component v-if="!noFormulario || expansao"
+    :is="noFormulario ? 'section' : movel ? Dialog : Popover"
+    :ref="el => { if (!movel && !noFormulario) popover = el as typeof popover }"
+    v-bind="noFormulario ? { class: 'seletor-ddi-embutido', 'aria-label': 'País e DDI', onKeydown: tratarTecla }
+      : movel ? { visible: aberto, modal: true, position: 'bottom', header: 'País e DDI', class: 'painel-ddi-movel' }
       : { 'aria-label': 'País e DDI' }" :pt="{ root: { onKeydown: tratarTecla } }"
     @update:visible="(valor: boolean) => { aberto = valor }" @show="focarBusca" @hide="fechar">
     <div ref="painel" class="painel-ddi">

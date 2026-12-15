@@ -88,6 +88,12 @@ try {
   const seletorDesktop = pagina.getByRole('button', { name: /Selecionar DDI/ })
   await seletorDesktop.click()
   const buscaDesktop = pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' })
+  const painelDoContato = pagina.getByRole('dialog', { name: 'Editar contato' })
+    .getByRole('region', { name: 'País e DDI' })
+  const caixaDoPainel = await painelDoContato.boundingBox()
+  const caixaDeSalvar = await pagina.getByRole('button', { name: 'Salvar contato' }).boundingBox()
+  assert.ok(caixaDoPainel && caixaDeSalvar && caixaDoPainel.y + caixaDoPainel.height <= caixaDeSalvar.y,
+    'A lista de DDI deve ficar dentro do formulário, acima dos botões.')
   await buscaDesktop.press('Escape')
   await buscaDesktop.waitFor({ state: 'hidden' })
   assert.equal(await seletorDesktop.evaluate(botao => document.activeElement === botao), true)

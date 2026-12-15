@@ -34,7 +34,7 @@ const campos = [
         {{ erros[campo.nome].join(' ') }}
       </small>
     </div>
-    <CampoTelefone id="telefone" v-model="telefone" :erro="erros.telefone?.join(' ')" :desabilitado="salvando" />
+    <CampoTelefone id="telefone" v-model="telefone" :erro="erros.telefone?.join(' ')" :desabilitado="salvando" seletor-embutido />
     <div class="acoes">
       <Button label="Cancelar" severity="secondary" text type="button" :disabled="salvando" @click="emitir('cancelar')" />
       <Button label="Salvar contato" type="submit" :loading="salvando" />

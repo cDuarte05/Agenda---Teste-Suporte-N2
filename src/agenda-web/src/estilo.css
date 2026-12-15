@@ -38,6 +38,11 @@ h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.75rem); letter-spacing: -.045em;
 .contato a { display: flex; align-items: center; min-height: 44px; }
 .linha-telefone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; }
 .linha-telefone input, .campo input { min-width: 0; }
+.linha-telefone > input { grid-area: 1 / 2; }
+.linha-telefone > button { grid-area: 1 / 1; }
+.seletor-ddi-embutido { grid-column: 1 / -1; min-width: 0; padding: .65rem; border: 1px solid #dce7e4; border-radius: .65rem; }
+.seletor-ddi-embutido .painel-ddi { width: 100%; }
+.seletor-ddi-embutido .lista-ddi { max-height: min(27vh, 12rem); }
 .painel-ddi { display: grid; gap: .5rem; width: min(19rem, 100%); }
 .painel-ddi-movel { width: 100%; margin: 0; }
 .ordem-ddi { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }

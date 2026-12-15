@@ -36,6 +36,11 @@ A produção usa a API HTTPS do Brevo porque o Railway desabilita a saída SMTP 
 
 As migrations PostgreSQL provisionam um banco novo. Para transferir dados de SQLite, prepare uma migração com backup e preserve os vínculos de cada usuário. Para testar PostgreSQL localmente, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`.
 
+## Manutenção da demonstração online
+
+- Ao encerrar o Trial, confira os planos disponíveis em **Plans**, escolha **Free** se estiver disponível e acompanhe o consumo em **Usage**. Se o serviço estiver inativo após a mudança, verifique o estado do deploy antes de republicar a branch `master`. [Plano Free do Railway](https://docs.railway.com/pricing/free-plan)
+- Se o Supabase indicar que o projeto está pausado, restaure-o no painel. Em seguida, repita o [roteiro de validação da publicação](#validar-a-publicação) para conferir a disponibilidade, o login e a entrega de e-mail. [Pausa e restauração no Supabase](https://supabase.com/docs/guides/platform/free-project-pausing)
+
 ## Operação do JWT e da fila
 
 A interface usa JWT em cookie HttpOnly e antiforgery na escrita. O JWT dura 30 minutos. Clientes Bearer usam a mesma validação de assinatura, emissor, audiência, prazo e sessão. O logout revoga o identificador da sessão no banco. A troca ou a redefinição de senha invalida tokens emitidos com o carimbo anterior do Identity.

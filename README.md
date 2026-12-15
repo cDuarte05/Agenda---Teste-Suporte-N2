@@ -60,11 +60,7 @@ A aplicação é um monólito modular. O ASP.NET Core serve a API e o Vue na mes
 | Testes de frontend | **22 testes** com Vitest, incluindo contatos, DDI e chat. O GitHub Actions também executa o roteiro de navegador em Compose, com SQLite e PostgreSQL. [Suíte Vue](src/agenda-web/src/__tests__) · [Execução de referência](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49615849604) |
 | Dockerfile | Build multi-stage de Vue e .NET, com execução como usuário sem privilégios. [Dockerfile](Dockerfile) |
 
-### Manter a demonstração online após o Trial
-
-1. No painel do workspace, selecione **Free** em [Plans](https://railway.com/workspace/plans) quando a opção estiver disponível. Se o Trial já tiver terminado, publique novamente o serviço da `master`. O plano Free custa US$ 0, dispensa cartão e inclui US$ 5 de recursos por mês. [Regras do plano gratuito](https://docs.railway.com/pricing/free-plan)
-2. Mantenha a API .NET e o Vue no mesmo serviço Railway, com PostgreSQL no Supabase e Brevo via HTTPS. RabbitMQ e Worker fazem parte da execução local com Docker Compose. O serviço do plano Free pode dormir entre acessos e a primeira resposta pode demorar. Se a franquia acabar, o Railway pausa o serviço até o próximo ciclo. Acompanhe a projeção em [Usage](https://railway.com/workspace/usage). [Limites do Railway](https://docs.railway.com/pricing/free-plan)
-3. Depois da transição, verifique `/health/ready`, teste o login e solicite um e-mail de teste. Se o banco estiver pausado por baixa atividade, reative o projeto no painel do Supabase e repita a verificação. [Guia de publicação da agenda](docs/publicacao.md) · [Pausa e restauração do Supabase](https://supabase.com/docs/guides/platform/free-project-pausing)
+A agenda online roda no Railway, com PostgreSQL no Supabase e envio de e-mails pelo Brevo via HTTPS. O ambiente local usa RabbitMQ, Worker e Mailpit. [Guia de publicação e operação](docs/publicacao.md)
 
 ## Testar
 

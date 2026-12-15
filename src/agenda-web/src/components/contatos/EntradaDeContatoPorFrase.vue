@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import InputText from 'primevue/inputtext'
 import BaseAlert from '../ui/BaseAlert.vue'
 import BaseButton from '../ui/BaseButton.vue'
 import { solicitar, type DadosContato } from '../../services/api'
@@ -32,9 +33,10 @@ async function preencher() {
     <summary>Preencher por frase</summary>
     <div class="campo frase-conteudo">
       <label for="frase-contato">Descreva o contato</label>
-      <input
+      <InputText
         id="frase-contato"
         v-model="frase"
+        fluid
         maxlength="400"
         placeholder="Adicione Henrique com telefone (11) 98765-4321 e e-mail henrique@example.com"
         :disabled="desabilitada || ocupado"

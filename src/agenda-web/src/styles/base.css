@@ -51,18 +51,80 @@ button {
   font: inherit;
 }
 
-input,
+input:not([type="checkbox"]):not([type="radio"]),
 textarea,
-select {
+select,
+.p-inputtext,
+.p-textarea,
+.p-select {
   width: 100%;
   min-width: 0;
   min-height: 44px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not(.p-inputtext),
+textarea:not(.p-textarea),
+select {
   padding: 0.625rem 0.8rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-control);
   background-color: var(--bg-control);
   color: var(--text-primary);
   transition: border-color 140ms ease, opacity 140ms ease;
+}
+
+.p-button {
+  min-height: 44px;
+}
+
+.p-inputtext,
+.p-textarea,
+.p-select {
+  background-color: var(--bg-control);
+  color: var(--text-primary);
+  border-color: var(--border-control);
+}
+
+.p-select-label {
+  color: var(--text-primary);
+}
+
+.p-select-overlay,
+.p-dialog,
+.p-popover {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+:root.tema-escuro {
+  --p-content-background: var(--bg-surface);
+  --p-content-border-color: var(--border-subtle);
+  --p-text-color: var(--text-primary);
+  --p-text-muted-color: var(--text-secondary);
+  --p-form-field-background: var(--bg-control);
+  --p-form-field-disabled-background: var(--bg-control-disabled);
+  --p-form-field-color: var(--text-primary);
+  --p-form-field-border-color: var(--border-control);
+  --p-form-field-hover-border-color: var(--accent);
+  --p-form-field-focus-border-color: var(--focus-ring);
+  --p-form-field-placeholder-color: var(--text-muted);
+  --p-select-background: var(--bg-control);
+  --p-select-color: var(--text-primary);
+  --p-select-overlay-background: var(--bg-surface-elevated);
+  --p-select-overlay-color: var(--text-primary);
+  --p-select-overlay-border-color: var(--border-subtle);
+  --p-select-option-color: var(--text-primary);
+  --p-select-option-focus-background: var(--bg-selection);
+  --p-select-option-focus-color: var(--text-selection);
+  --p-select-option-selected-background: var(--bg-selection);
+  --p-select-option-selected-color: var(--text-selection);
+  --p-dialog-background: var(--bg-surface);
+  --p-dialog-color: var(--text-primary);
+  --p-dialog-border-color: var(--border-subtle);
+  --p-popover-background: var(--bg-surface-elevated);
+  --p-popover-color: var(--text-primary);
+  --p-popover-border-color: var(--border-subtle);
 }
 
 input:hover:not(:disabled),
@@ -80,13 +142,16 @@ select:disabled {
   opacity: 0.78;
 }
 
-input[readonly] {
+input[readonly],
+.p-inputtext[readonly] {
   background-color: var(--bg-subtle);
   color: var(--text-secondary);
 }
 
 input::placeholder,
-textarea::placeholder {
+textarea::placeholder,
+.p-inputtext::placeholder,
+.p-textarea::placeholder {
   color: var(--text-muted);
   opacity: 1;
 }
@@ -320,6 +385,16 @@ h2 {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.dialogo-agenda {
+  width: min(31rem, calc(100vw - 1.5rem));
+}
+
+.dialogo-sheet {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
 }
 
 .fade-slide-enter-active,

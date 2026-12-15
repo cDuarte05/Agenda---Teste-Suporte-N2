@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InputText from 'primevue/inputtext'
 import BaseButton from '../ui/BaseButton.vue'
 
 // Componente de barra de busca com debounce para filtro instantâneo.
@@ -16,13 +17,13 @@ const emitir = defineEmits<{
 
 <template>
   <form class="busca" role="search" @submit.prevent="emitir('buscar')">
-    <input
-      :value="modelValue"
+    <InputText
+      :model-value="modelValue"
       type="search"
       aria-label="Buscar por nome, e-mail ou telefone"
       placeholder="Buscar por nome, e-mail ou telefone…"
       maxlength="120"
-      @input="emitir('update:modelValue', ($event.target as HTMLInputElement).value)"
+      @update:model-value="valor => emitir('update:modelValue', valor ?? '')"
     />
     <BaseButton v-if="modelValue" variant="ghost" size="sm" @click="emitir('limpar')">
       Limpar
@@ -42,7 +43,7 @@ const emitir = defineEmits<{
   align-items: center;
 }
 
-.busca input {
+.busca :deep(.p-inputtext) {
   flex: 1 1 13rem;
 }
 </style>

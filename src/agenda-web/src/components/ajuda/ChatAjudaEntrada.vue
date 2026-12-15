@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import Textarea from 'primevue/textarea'
 import BaseButton from '../ui/BaseButton.vue'
 
 const props = defineProps<{
@@ -28,8 +29,9 @@ function aoPressionarEnter(evento: KeyboardEvent) {
 
 <template>
   <form class="chat-entrada" @submit.prevent="submeter">
-    <textarea
+    <Textarea
       v-model="texto"
+      auto-resize
       rows="1"
       maxlength="300"
       aria-label="Digite sua dúvida sobre a agenda"
@@ -54,7 +56,7 @@ function aoPressionarEnter(evento: KeyboardEvent) {
   background-color: var(--bg-surface-elevated);
 }
 
-.chat-entrada textarea {
+.chat-entrada :deep(.p-textarea) {
   resize: none;
   min-height: 44px;
   max-height: 6.5rem;

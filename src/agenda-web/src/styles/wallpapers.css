@@ -61,7 +61,11 @@
 .fundo-aurora .navegacao-agenda,
 .fundo-areia .navegacao-agenda,
 .fundo-trama .navegacao-agenda,
-.fundo-personalizado .navegacao-agenda {
+.fundo-personalizado .navegacao-agenda,
+.fundo-aurora .p-dialog,
+.fundo-areia .p-dialog,
+.fundo-trama .p-dialog,
+.fundo-personalizado .p-dialog {
   background-color: var(--bg-surface-glass);
   backdrop-filter: blur(8px);
 }

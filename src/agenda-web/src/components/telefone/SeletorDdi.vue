@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Popover from 'primevue/popover'
+import Select from 'primevue/select'
 import type { CountryCode } from 'libphonenumber-js'
-import BaseButton from '../ui/BaseButton.vue'
-import BaseModal from '../ui/BaseModal.vue'
 import { paises } from '../../utils/telefone'
 
 const props = defineProps<{
@@ -13,11 +16,18 @@ const props = defineProps<{
 const emitir = defineEmits<{ selecionar: [CountryCode] }>()
 
 const aberto = ref(false)
+const expansao = ref(false)
 const movel = ref(false)
 const busca = ref('')
 const ordem = ref<'nome' | 'ddi'>('nome')
-const container = ref<HTMLElement | null>(null)
+const popover = ref<InstanceType<typeof Popover> | null>(null)
+const disparador = ref<HTMLElement | null>(null)
 const painel = ref<HTMLElement | null>(null)
+
+const opcoesOrdem = [
+  { value: 'nome', label: 'País' },
+  { value: 'ddi', label: 'DDI' },
+]
 
 const atual = computed(() => paises.find(p => p.iso === props.pais) ?? paises[0]!)
 const normalizar = (valor: string) =>
@@ -40,148 +50,142 @@ watch(busca, texto => {
   if (exatos.length === 1) emitir('selecionar', exatos[0]!.iso)
 })
 
-async function abrir() {
-  if (aberto.value) {
-    fechar()
+async function abrir(evento: MouseEvent) {
+  if (expansao.value) {
+    fecharPainel()
     return
   }
+  disparador.value = evento.currentTarget as HTMLElement
   movel.value = window.matchMedia('(max-width: 640px)').matches
   busca.value = ''
   ordem.value = 'nome'
-  aberto.value = true
-  if (!movel.value) await focarBusca()
+  expansao.value = true
+  if (movel.value) {
+    aberto.value = true
+  } else {
+    await nextTick()
+    popover.value?.show(evento, disparador.value)
+  }
 }
 
-function fechar() {
-  aberto.value = false
-  if (!movel.value) {
-    void nextTick(() => container.value?.querySelector('button')?.focus())
-  }
+function aoFechar() {
+  expansao.value = false
+  disparador.value?.focus()
 }
 
 function escolher(pais: CountryCode) {
   emitir('selecionar', pais)
-  fechar()
+  fecharPainel()
 }
 
-async function focarBusca() {
-  await nextTick()
-  painel.value?.querySelector<HTMLInputElement>('input')?.focus()
+function fecharPainel() {
+  if (movel.value) aberto.value = false
+  else popover.value?.hide()
 }
 
-function aoClicarFora(evento: MouseEvent) {
-  if (!aberto.value || movel.value) return
-  if (container.value && !container.value.contains(evento.target as Node)) {
-    aberto.value = false
-  }
-}
-
-function tratarTeclaPopover(evento: KeyboardEvent) {
+function tratarTecla(evento: KeyboardEvent) {
   if (evento.key !== 'Escape' || evento.isComposing) return
   evento.preventDefault()
   evento.stopPropagation()
-  fechar()
+  fecharPainel()
 }
 
-onMounted(() => document.addEventListener('pointerdown', aoClicarFora))
-onUnmounted(() => document.removeEventListener('pointerdown', aoClicarFora))
+function focarBusca() {
+  void nextTick(() => painel.value?.querySelector<HTMLInputElement>('input')?.focus())
+}
 </script>
 
 <template>
-  <div ref="container" class="ddi-wrapper">
-    <BaseButton
-      variant="secondary"
-      :disabled="desabilitado"
-      :aria-label="'Selecionar DDI. Atual: ' + atual.nome + ', mais ' + atual.ddi"
-      aria-haspopup="dialog"
-      :aria-expanded="aberto"
-      @click="abrir"
-    >
-      <span aria-hidden="true">{{ atual.bandeira }}</span>
-      <span class="tabular">+{{ atual.ddi }}</span>
-    </BaseButton>
+  <Button
+    type="button"
+    severity="secondary"
+    outlined
+    :disabled="desabilitado"
+    :aria-label="'Selecionar DDI. Atual: ' + atual.nome + ', mais ' + atual.ddi"
+    aria-haspopup="dialog"
+    :aria-expanded="expansao"
+    @click="abrir"
+  >
+    <span aria-hidden="true">{{ atual.bandeira }}</span>
+    <span class="tabular">+{{ atual.ddi }}</span>
+  </Button>
 
-    <BaseModal
-      v-if="movel"
-      v-model:visible="aberto"
-      title="País e DDI"
-      variant="sheet"
-      @show="focarBusca"
-    >
-      <div ref="painel" class="painel-ddi">
-        <input v-model="busca" type="search" placeholder="País ou DDI (ex: 55, 351)" aria-label="Buscar país ou DDI" />
-        <label class="ordem-ddi">
-          <span>Ordenar por</span>
-          <select v-model="ordem">
-            <option value="nome">País</option>
-            <option value="ddi">DDI</option>
-          </select>
-        </label>
-        <p v-if="!lista.length" role="status" class="estado-ddi">Nenhum país encontrado.</p>
-        <ul v-else class="lista-ddi">
-          <li v-for="item in lista" :key="item.iso">
-            <button type="button" :aria-pressed="item.iso === pais" @click="escolher(item.iso)">
-              <span aria-hidden="true">{{ item.bandeira }}</span>
-              <span class="nome-pais">{{ item.nome }}</span>
-              <strong class="tabular">+{{ item.ddi }}</strong>
-            </button>
-          </li>
-        </ul>
+  <Dialog
+    v-if="movel"
+    v-model:visible="aberto"
+    modal
+    position="bottom"
+    header="País e DDI"
+    class="dialogo-sheet"
+    :pt="{ root: { onKeydown: tratarTecla } }"
+    @show="focarBusca"
+    @hide="aoFechar"
+  >
+    <div ref="painel" class="painel-ddi">
+      <InputText v-model="busca" type="search" fluid placeholder="País ou DDI (ex: 55, 351)" aria-label="Buscar país ou DDI" />
+      <div class="ordem-ddi">
+        <label for="ordem-ddi-movel">Ordenar por</label>
+        <Select
+          input-id="ordem-ddi-movel"
+          v-model="ordem"
+          :options="opcoesOrdem"
+          option-label="label"
+          option-value="value"
+        />
       </div>
-    </BaseModal>
-
-    <div
-      v-else-if="aberto"
-      ref="painel"
-      role="dialog"
-      aria-label="País e DDI"
-      class="popup-ddi painel"
-      @keydown="tratarTeclaPopover"
-    >
-      <div class="painel-ddi">
-        <input v-model="busca" type="search" placeholder="País ou DDI (ex: 55, 351)" aria-label="Buscar país ou DDI" />
-        <label class="ordem-ddi">
-          <span>Ordenar por</span>
-          <select v-model="ordem">
-            <option value="nome">País</option>
-            <option value="ddi">DDI</option>
-          </select>
-        </label>
-        <p v-if="!lista.length" role="status" class="estado-ddi">Nenhum país encontrado.</p>
-        <ul v-else class="lista-ddi">
-          <li v-for="item in lista" :key="item.iso">
-            <button type="button" :aria-pressed="item.iso === pais" @click="escolher(item.iso)">
-              <span aria-hidden="true">{{ item.bandeira }}</span>
-              <span class="nome-pais">{{ item.nome }}</span>
-              <strong class="tabular">+{{ item.ddi }}</strong>
-            </button>
-          </li>
-        </ul>
-      </div>
+      <p v-if="!lista.length" role="status" class="estado-ddi">Nenhum país encontrado.</p>
+      <ul v-else class="lista-ddi">
+        <li v-for="item in lista" :key="item.iso">
+          <button type="button" :aria-pressed="item.iso === pais" @click="escolher(item.iso)">
+            <span aria-hidden="true">{{ item.bandeira }}</span>
+            <span class="nome-pais">{{ item.nome }}</span>
+            <strong class="tabular">+{{ item.ddi }}</strong>
+          </button>
+        </li>
+      </ul>
     </div>
-  </div>
+  </Dialog>
+
+  <Popover
+    v-else
+    ref="popover"
+    class="popup-ddi"
+    aria-label="País e DDI"
+    :pt="{ root: { onKeydown: tratarTecla } }"
+    @show="focarBusca"
+    @hide="aoFechar"
+  >
+    <div ref="painel" class="painel-ddi">
+      <InputText v-model="busca" type="search" fluid placeholder="País ou DDI (ex: 55, 351)" aria-label="Buscar país ou DDI" />
+      <div class="ordem-ddi">
+        <label for="ordem-ddi-desk">Ordenar por</label>
+        <Select
+          input-id="ordem-ddi-desk"
+          v-model="ordem"
+          :options="opcoesOrdem"
+          option-label="label"
+          option-value="value"
+        />
+      </div>
+      <p v-if="!lista.length" role="status" class="estado-ddi">Nenhum país encontrado.</p>
+      <ul v-else class="lista-ddi">
+        <li v-for="item in lista" :key="item.iso">
+          <button type="button" :aria-pressed="item.iso === pais" @click="escolher(item.iso)">
+            <span aria-hidden="true">{{ item.bandeira }}</span>
+            <span class="nome-pais">{{ item.nome }}</span>
+            <strong class="tabular">+{{ item.ddi }}</strong>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </Popover>
 </template>
 
 <style scoped>
-.ddi-wrapper {
-  position: relative;
-}
-
-.popup-ddi {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  left: 0;
-  z-index: 70;
-  width: min(20rem, calc(100vw - 2rem));
-  padding: 0.8rem;
-  background-color: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-lg);
-}
-
 .painel-ddi {
   display: grid;
   gap: 0.6rem;
+  width: min(19rem, 100%);
 }
 
 .ordem-ddi {
@@ -193,7 +197,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', aoClicarFora))
   color: var(--text-secondary);
 }
 
-.ordem-ddi select {
+.ordem-ddi :deep(.p-select) {
   width: auto;
   min-width: 7rem;
 }
@@ -210,7 +214,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', aoClicarFora))
   margin: 0;
   padding: 0;
   overflow-y: auto;
-  max-height: min(42dvh, 17rem);
+  max-height: min(36dvh, 16rem);
   display: grid;
   gap: 0.2rem;
 }

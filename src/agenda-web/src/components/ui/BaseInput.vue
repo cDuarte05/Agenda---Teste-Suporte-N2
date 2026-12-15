@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import InputText from 'primevue/inputtext'
+
 defineOptions({ inheritAttrs: false })
 
 defineProps<{
@@ -16,15 +18,15 @@ const emitir = defineEmits<{ 'update:modelValue': [string] }>()
 <template>
   <div class="campo">
     <label v-if="label" :for="id">{{ label }}</label>
-    <input
+    <InputText
       :id="id"
       v-bind="$attrs"
       :type="type ?? 'text'"
-      :value="modelValue"
-      :class="{ 'campo-invalido': !!erro }"
-      :aria-invalid="!!erro || undefined"
+      :model-value="modelValue"
+      fluid
+      :invalid="!!erro"
       :aria-describedby="erro ? `${id}-erro` : dica ? `${id}-dica` : undefined"
-      @input="emitir('update:modelValue', ($event.target as HTMLInputElement).value)"
+      @update:model-value="valor => emitir('update:modelValue', valor ?? '')"
     />
     <small v-if="dica" :id="`${id}-dica`" class="campo-dica">{{ dica }}</small>
     <small v-if="erro" :id="`${id}-erro`" class="erro" role="alert">{{ erro }}</small>

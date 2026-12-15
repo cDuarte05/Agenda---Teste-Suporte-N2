@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick } from 'vue'
+import InputText from 'primevue/inputtext'
 import type { CountryCode } from 'libphonenumber-js'
 import SeletorDdi from './SeletorDdi.vue'
 import { apenasDigitos, formatarTelefone, limiteNacional, type NumeroDeTelefone } from '../../utils/telefone'
@@ -60,16 +61,16 @@ function editar(evento: Event) {
     <label :for="id">Telefone</label>
     <div class="linha-telefone">
       <SeletorDdi :pais="numero.paisIso" :desabilitado="desabilitado" @selecionar="trocarPais" />
-      <input
+      <InputText
         :id="id"
-        :value="visual"
+        :model-value="visual"
         type="tel"
         inputmode="tel"
         autocomplete="tel-national"
         class="tabular"
-        :class="{ 'campo-invalido': !!erro }"
+        fluid
         :maxlength="limiteVisual"
-        :aria-invalid="!!erro || undefined"
+        :invalid="!!erro"
         :aria-describedby="erro ? `${id}-erro` : undefined"
         :disabled="desabilitado"
         required

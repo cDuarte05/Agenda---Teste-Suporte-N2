@@ -4,6 +4,8 @@ O contêiner serve Vue e ASP.NET Core no mesmo endereço. Em nuvem, o EF Core us
 
 ## Projeto Supabase e contêiner
 
+Para usar o Brevo no Railway, valide o remetente em **Senders** e confirme que o envio transacional da conta está ativo. Configure `EMAIL_TRANSPORTE=brevo`, `BREVO_API_KEY` como segredo e `BREVO_FROM` com o endereço validado. Mantenha `APP_BASE_URL` apontando para a agenda pública. O Brevo pode substituir o endereço visível de um remetente gratuito por um endereço transacional do próprio serviço.
+
 Nos planos Trial, Free e Hobby do Railway, configure `EMAIL_TRANSPORTE=resend`, `RESEND_API_KEY` como segredo e `RESEND_FROM` com um remetente de domínio verificado no Resend. Mantenha `APP_BASE_URL` apontando para a agenda pública. O remetente de teste `onboarding@resend.dev` permite confirmar o fluxo somente no endereço associado à conta Resend. Mailpit e SMTP continuam disponíveis no Compose local.
 
 O contêiner inclui a [CA pública do Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). Em conexões ao pooler com `SSL Mode=VerifyFull`, ela permite validar a cadeia TLS e o nome do servidor.

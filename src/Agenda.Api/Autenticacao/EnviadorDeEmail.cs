@@ -17,6 +17,7 @@ public sealed class ConfiguracaoDeEmail
     public string OrigemPublica { get; set; } = "http://localhost:8080";
     public string Transporte { get; set; } = "smtp";
     public string? ChaveResend { get; set; }
+    public string? ChaveBrevo { get; set; }
 
     public static void AplicarAmbiente(ConfiguracaoDeEmail legado, IConfiguration configuracao,
         ConfiguracaoDeEmail destino)
@@ -27,9 +28,13 @@ public sealed class ConfiguracaoDeEmail
         destino.Senha = configuracao["SMTP_PASS"] ?? legado.Senha;
         destino.Transporte = configuracao["EMAIL_TRANSPORTE"] ?? legado.Transporte;
         destino.ChaveResend = configuracao["RESEND_API_KEY"];
-        destino.Remetente = destino.Transporte == "resend"
-            ? configuracao["RESEND_FROM"] ?? legado.Remetente
-            : configuracao["SMTP_FROM"] ?? legado.Remetente;
+        destino.ChaveBrevo = configuracao["BREVO_API_KEY"];
+        destino.Remetente = destino.Transporte switch
+        {
+            "brevo" => configuracao["BREVO_FROM"] ?? legado.Remetente,
+            "resend" => configuracao["RESEND_FROM"] ?? legado.Remetente,
+            _ => configuracao["SMTP_FROM"] ?? legado.Remetente
+        };
         destino.OrigemPublica = configuracao["APP_BASE_URL"] ?? legado.OrigemPublica;
         destino.Seguranca = configuracao.GetValue<SecureSocketOptions?>("SMTP_SECURITY") ??
             (legado.UsarTls ? SecureSocketOptions.StartTls : SecureSocketOptions.None);

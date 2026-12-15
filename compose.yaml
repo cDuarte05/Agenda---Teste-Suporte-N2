@@ -13,6 +13,8 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-agenda@example.com}
       SMTP_SECURITY: ${SMTP_SECURITY:-None}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODELO: ${GROQ_MODELO:-openai/gpt-oss-20b}
       EMAIL_TRANSPORTE: ${EMAIL_TRANSPORTE:-smtp}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM: ${RESEND_FROM:-}

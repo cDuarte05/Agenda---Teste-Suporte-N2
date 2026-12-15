@@ -64,3 +64,11 @@ Usar Conventional Commits com mensagens em português. O tipo padronizado para u
 | `refactor` | `refactor(frontend): extrair formulário de contato` |
 | `build` | `build(docker): empacotar API e frontend` |
 | `ci` | `ci: executar testes no GitHub Actions` |
+
+## Ajuda e preenchimento por frase
+
+Na agenda autenticada, abra **Ajuda** e pergunte, por exemplo, “Meu link de cadastro expirou”. A busca textual usa os artigos Markdown em `docs/suporte` e funciona no Compose sem chaves. Com `GROQ_API_KEY` no servidor, o backend envia os trechos relevantes e os termos da consulta reconhecidos na base para obter uma resposta sintetizada com fontes. Configure o modelo por `GROQ_MODELO`. Quando a síntese está indisponível, a interface mostra os artigos encontrados.
+
+Em **Novo contato → Preencher por frase**, experimente “Adicione Henrique com número (11) 98765-4321 e e-mail henrique@example.com”. A API .NET extrai os campos localmente. Revise o formulário e clique em **Salvar contato** para gravar. O cadastro usa as mesmas regras do formulário manual.
+
+O roteiro `verificar-compose.mjs` cobre a ajuda sem chave e o preenchimento por frase. Os testes .NET usam respostas simuladas da Groq para verificar citações e o comportamento quando o serviço responde com HTTP 429.

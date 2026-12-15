@@ -1,3 +1,4 @@
+using Agenda.Api.Ajuda;
 using Agenda.Api.Contatos;
 using Agenda.Api.Autenticacao;
 using System.Threading.RateLimiting;
@@ -5,6 +6,7 @@ using Agenda.Api.Infraestrutura;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 var construtor = WebApplication.CreateBuilder(args);
@@ -84,10 +86,18 @@ construtor.Services.AddScoped<ServicoDeCadastro>();
 construtor.Services.AddRateLimiter(opcoes =>
 {
     opcoes.RejectionStatusCode = 429;
+    opcoes.AddFixedWindowLimiter("ajuda", limite =>
+    {
+        limite.PermitLimit = 15;
+        limite.Window = TimeSpan.FromMinutes(1);
+    });
     opcoes.AddPolicy("solicitacoes-de-cadastro", contexto => RateLimitPartition.GetFixedWindowLimiter(
         contexto.Connection.RemoteIpAddress?.ToString() ?? "local",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(15) }));
 });
+construtor.Services.AddSingleton<BaseDeSuporte>();
+construtor.Services.AddHttpClient<SintetizadorGroq>(cliente => cliente.Timeout = TimeSpan.FromSeconds(8))
+    .RedactLoggedHeaders(["Authorization"]);
 construtor.Services.AddSwaggerGen();
 
 var aplicacao = construtor.Build();

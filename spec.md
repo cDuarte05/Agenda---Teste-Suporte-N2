@@ -73,3 +73,9 @@
 - [ ] Seletor de DDI permitindo digitar o código ou rolar a lista, com máscara aplicada tanto no input quanto nos contatos já cadastrados.
 - [ ] Logout seguido de novo login carregando todos os contatos e preferências salvos daquela conta.
 - [ ] Aba "Meu Perfil" funcional e upload de avatar/wallpaper comprimidos sem degradar a performance.
+
+## 11. Ajuda de suporte N2 e cadastro assistido
+
+- Na agenda autenticada, permitir a consulta à base Markdown por sintomas ou código de erro. Exibir os trechos usados como fontes e orientar a reformulação quando faltarem evidências.
+- Usar um cliente HTTP em .NET para sintetizar respostas pela Groq quando configurada. Validar os identificadores de fonte no backend e preservar a busca local quando a síntese estiver indisponível.
+- Em **Novo contato**, permitir extrair nome, e-mail e telefone de uma frase na API .NET e preencher o formulário para revisão. A persistência depende do botão **Salvar contato** e passa pelo CRUD existente.

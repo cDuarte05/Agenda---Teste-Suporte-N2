@@ -100,3 +100,11 @@ h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.75rem); letter-spacing: -.045em;
   .layout-agenda { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.25rem; }
   .navegacao-agenda { display: grid; align-self: start; margin-top: 3.5rem; position: static; padding: .4rem; border: 1px solid #dce7e4; border-radius: .75rem; }
 }
+
+.painel-ajuda { padding: 1rem; }
+.painel-ajuda textarea { width: 100%; }
+.resposta-ajuda { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entrada-por-frase summary, .painel-ajuda summary {
+  min-height: 44px; padding-block: .7rem; cursor: pointer;
+}
+.navegacao-agenda > button { min-width: 0; }

@@ -10,6 +10,7 @@ WORKDIR /projeto
 COPY src/Agenda.Api/Agenda.Api.csproj src/Agenda.Api/
 RUN dotnet restore src/Agenda.Api/Agenda.Api.csproj
 COPY src/Agenda.Api/ src/Agenda.Api/
+COPY docs/suporte/ docs/suporte/
 RUN dotnet publish src/Agenda.Api/Agenda.Api.csproj -c Release --no-restore -o /publicado
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

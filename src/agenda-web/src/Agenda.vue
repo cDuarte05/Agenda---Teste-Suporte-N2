@@ -8,6 +8,7 @@ import AcessoDaAgenda from './AcessoDaAgenda.vue'
 import CadastroDaAgenda from './CadastroDaAgenda.vue'
 import CabecalhoDaAplicacao from './CabecalhoDaAplicacao.vue'
 import FormularioDeContato from './FormularioDeContato.vue'
+import AjudaDaAgenda from './AjudaDaAgenda.vue'
 import MeuPerfil from './MeuPerfil.vue'
 import { urlDaMidia } from './imagens'
 import TabelaDeContatos from './TabelaDeContatos.vue'
@@ -32,7 +33,7 @@ const ocupado = ref(false)
 const falhaNoDialogo = ref('')
 const diagnostico = ref('')
 const erros = ref<Record<string, string[]>>({})
-const aba = ref<'contatos' | 'perfil'>('contatos')
+const aba = ref<'contatos' | 'perfil' | 'ajuda'>('contatos')
 const padrao: Preferencias = { tema: 'claro', papelDeParede: 'padrao', papelDeParedeId: null }
 const preferencias = ref<Preferencias>({ ...padrao })
 const avatarPendente = ref<File | null>()
@@ -192,8 +193,10 @@ onMounted(() => { if (!verificarCadastro) void carregar() })
     <nav v-if="estado === 'agenda'" class="navegacao-agenda" aria-label="Seções da agenda">
       <Button label="Contatos" text :aria-current="aba === 'contatos' ? 'page' : undefined" @click="aba = 'contatos'" />
       <Button label="Meu Perfil" text :aria-current="aba === 'perfil' ? 'page' : undefined" @click="aba = 'perfil'" />
+      <Button label="Ajuda" text :aria-current="aba === 'ajuda' ? 'page' : undefined" @click="aba = 'ajuda'" />
     </nav>
   <main>
+    <AjudaDaAgenda v-if="estado === 'agenda' && aba === 'ajuda'" />
     <AcessoDaAgenda v-if="estado === 'acesso'" :email-inicial="emailCadastrado" @entrou="carregar()"
       @cadastrar="estado = 'cadastro'" />
     <CadastroDaAgenda v-else-if="estado === 'cadastro'" :token-inicial="tokenDoCadastro"

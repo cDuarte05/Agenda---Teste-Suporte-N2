@@ -45,5 +45,6 @@ export async function solicitar<T>(rota: string, metodo = 'GET', dados?: object)
     const problema = await resposta.json().catch(() => ({}))
     throw new ErroDaApi(resposta.status, problema)
   }
-  return resposta.status === 204 ? undefined as T : resposta.json()
+  const corpo = await resposta.text()
+  return corpo ? JSON.parse(corpo) as T : undefined as T
 }

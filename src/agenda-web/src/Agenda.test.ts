@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import PrimeVue from 'primevue/config'
 import FormularioDeContato from './FormularioDeContato.vue'
 import TabelaDeContatos from './TabelaDeContatos.vue'
+import { solicitar } from './api'
 
 const global = { plugins: [PrimeVue] }
 const dados = { nome: 'Ana Lima', email: 'ana@example.com', telefone: '+5511987654321' }
@@ -31,4 +32,16 @@ it('associa a ação de exclusão ao contato apresentado', async () => {
   const tela = mount(TabelaDeContatos, { global, props: { contatos: [contato] } })
   await tela.get('button[aria-label="Excluir Ana Lima"]').trigger('click')
   expect(tela.emitted('excluir')).toEqual([[contato]])
+})
+
+it('aceita uma conclusão de cadastro 201 sem corpo', async () => {
+  const requisicao = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json({ token: 'exemplo' }))
+    .mockResolvedValueOnce(new Response(null, { status: 201 }))
+
+  try {
+    await expect(solicitar<void>('/api/cadastro/conclusoes', 'POST', {})).resolves.toBeUndefined()
+  } finally {
+    requisicao.mockRestore()
+  }
 })

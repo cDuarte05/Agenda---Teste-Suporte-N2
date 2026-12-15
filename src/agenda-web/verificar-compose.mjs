@@ -11,6 +11,10 @@ const navegador = await chromium.launch(process.env.CHROME_LOCAL ? { channel: 'c
 const pagina = await navegador.newPage({ viewport: { width: 375, height: 800 } })
 
 async function verificarLargura() {
+  await pagina.evaluate(async () => {
+    const transicoes = document.getAnimations().filter(animacao => animacao.effect?.getTiming().iterations !== Infinity)
+    await Promise.allSettled(transicoes.map(animacao => animacao.finished))
+  })
   assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const alturas = await pagina.locator('button:visible, input:visible, select:visible').evaluateAll(
     elementos => elementos.map(elemento => elemento.getBoundingClientRect().height),
@@ -52,6 +56,8 @@ try {
   await pagina.getByLabel('Senha', { exact: true }).fill(senha)
   await pagina.getByRole('button', { name: /Selecionar DDI/ }).click()
   const busca = pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' })
+  await pagina.getByRole('button', { name: 'Portugal +351' }).scrollIntoViewIfNeeded()
+  assert.ok(await pagina.locator('.lista-ddi').evaluate(lista => lista.scrollTop > 0))
   await busca.fill('1')
   await pagina.getByRole('button', { name: /Canadá/ }).waitFor()
   await pagina.getByRole('button', { name: /Estados Unidos/ }).waitFor()

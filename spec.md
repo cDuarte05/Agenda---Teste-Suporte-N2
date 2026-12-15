@@ -98,10 +98,10 @@
 
 ## 13. Critérios de Aceitação da Refatoração Front-end
 
-- [ ] Backend original e 35 testes existentes preservados integralmente (adição apenas do endpoint pontual de recuperação de senha).
-- [ ] Frontend sem PrimeVue, bundle leve, Mobile-First (`360px`–`430px`, alvos `>= 44px`, zero scroll horizontal, `inputMode="tel"`), busca com debounce e lazy loading.
-- [ ] Coerência absoluta no tema escuro em todos os controles (`<select>`, `<option>`, `<input>`, `<textarea>`, modais, bottom sheets, scrollbars) e camada de contraste legível sobre papéis de parede.
-- [ ] Seletor de DDI (digitação e rolagem) + máscara em tempo real e na listagem de contatos (`+55 (19) 99999-9999`).
-- [ ] Aba "Meu Perfil" e compressão `<canvas>` (`<= 256px / 50 KB` e `<= 1280px / 150 KB`) funcionais.
-- [ ] Fluxo completo de "Esqueci a senha" e widget de chat flutuante componentizado em Vue sem mensagens bloqueantes antigas.
-- [ ] Testes automatizados de frontend (Vitest) cobrindo máscara/DDI, contatos, tema, recuperação e chat, além de documentação completa (`README.md`, `docs/ARCHITECTURE.md`, `docs/UX-DESIGN.md`).
+- [x] Backend original e 35 testes existentes preservados integralmente (adição apenas do endpoint pontual `RecuperacaoDeSenhaController.cs`).
+- [x] Frontend sem PrimeVue, bundle leve (`101.29 kB` gzip principal + chunks lazy), Mobile-First (`360px`–`430px`, alvos `>= 44px`, zero scroll horizontal, `inputMode="tel"`), busca com debounce (`250ms`) e lazy loading (`defineAsyncComponent`).
+- [x] Coerência absoluta no tema escuro em todos os controles (`<select>`, `<option>`, `<input>`, `<textarea>`, modais, bottom sheets, scrollbars) e camada de contraste legível (`backdrop-filter: blur(8px)`) sobre papéis de parede.
+- [x] Seletor de DDI (digitação e rolagem) + máscara em tempo real e na listagem de contatos (`+55 (19) 99999-9999`).
+- [x] Aba "Meu Perfil" e compressão `<canvas>` (`<= 256px / 50 KB` e `<= 1280px / 150 KB`) funcionais.
+- [x] Fluxo completo de "Esqueci a senha" (`RecuperarSenha.vue`) e widget de chat flutuante componentizado em Vue sem mensagens bloqueantes antigas.
+- [x] Testes automatizados de frontend (20 testes Vitest aprovados) cobrindo máscara/DDI, contatos, tema, recuperação e chat, além de documentação completa (`README.md`, `docs/ARCHITECTURE.md`, `docs/UX-DESIGN.md`).

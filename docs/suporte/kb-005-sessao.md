@@ -1,4 +1,5 @@
 # KB-005 | Sessão expirada ou HTTP 401
+Busca: autenticação acesso conectar desconectou entrar login bloqueado
 HTTP_401
 
 ## Entrar novamente

@@ -1,4 +1,5 @@
 # KB-004 | Telefone inválido e DDI
+Busca: prefixo exterior estrangeiro fixo celular ddd máscara internacional número
 TELEFONE_INVALIDO
 
 ## Conferir país e número

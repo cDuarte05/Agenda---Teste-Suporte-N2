@@ -54,6 +54,17 @@ public sealed class AjudaDaAgenda
     }
 
     [Fact]
+    public async Task TempoLimiteDaGroqPreservaOsArtigos()
+    {
+        using var transporte = new TransporteDeTeste(_ =>
+            Task.FromException<HttpResponseMessage>(new TaskCanceledException("Tempo limite simulado.")));
+        var ajuda = CriarAjuda(transporte, true);
+        var resultado = (await ajuda.Consultar(new ConsultaDeAjuda("Meu link de cadastro expirou"), default)).Value!;
+        Assert.Equal("artigos", resultado.Modo);
+        Assert.StartsWith("kb-002", resultado.Fontes[0].Id);
+    }
+
+    [Fact]
     public async Task EvitarProvedorEmPerguntasSemFonte()
     {
         using var transporte = new TransporteDeTeste(_ => throw new InvalidOperationException("Não deve chamar a Groq."));
@@ -77,8 +88,12 @@ public sealed class AjudaDaAgenda
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
             { ["GROQ_API_KEY"] = habilitada ? "chave-de-teste" : null }).Build();
         var cliente = new HttpClient(transporte, disposeHandler: false);
-        return new AjudaController(new BaseDeSuporte(), new SintetizadorGroq(cliente, config,
-            NullLogger<SintetizadorGroq>.Instance));
+        var baseDeSuporte = new BaseDeSuporte();
+        var indice = new IndiceSemantico(baseDeSuporte, Moq.Mock.Of<IEmbeddingsDeSuporte>(), config,
+            TimeProvider.System, NullLogger<IndiceSemantico>.Instance);
+        return new AjudaController(baseDeSuporte, new RecuperadorDeSuporte(baseDeSuporte, indice),
+            new SintetizadorGroq(cliente, config, NullLogger<SintetizadorGroq>.Instance),
+            NullLogger<AjudaController>.Instance);
     }
 
     private sealed class TransporteDeTeste(Func<HttpRequestMessage, Task<HttpResponseMessage>> responder) : HttpMessageHandler

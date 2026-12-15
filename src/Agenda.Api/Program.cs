@@ -128,6 +128,11 @@ construtor.Services.AddRateLimiter(opcoes =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(15) }));
 });
 construtor.Services.AddSingleton<BaseDeSuporte>();
+construtor.Services.AddSingleton<IEmbeddingsDeSuporte, EmbeddingsGemini>();
+construtor.Services.AddSingleton<IndiceSemantico>();
+construtor.Services.AddSingleton<RecuperadorDeSuporte>();
+construtor.Services.AddHttpClient("Gemini", cliente => cliente.Timeout = TimeSpan.FromSeconds(3))
+    .RedactLoggedHeaders(["x-goog-api-key"]);
 construtor.Services.AddHttpClient<SintetizadorGroq>(cliente => cliente.Timeout = TimeSpan.FromSeconds(8))
     .RedactLoggedHeaders(["Authorization"]);
 construtor.Services.AddSwaggerGen(opcoes =>

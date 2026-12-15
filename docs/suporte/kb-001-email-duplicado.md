@@ -1,6 +1,7 @@
 # KB-001 | A agenda informa que o e-mail já está cadastrado
+Busca: duplicidade duplicado mesmo repetido maiúsculas conflito duplicar
 
-**Estado** — procedimento proposto. Validar com a aplicação antes de publicar.
+**Estado** — validado no fluxo de contatos.
 
 **Aplica-se a** — criação e edição de contatos com HTTP 409 e código `EMAIL_JA_CADASTRADO`.
 

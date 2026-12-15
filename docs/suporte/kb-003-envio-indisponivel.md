@@ -1,4 +1,5 @@
 # KB-003 | E-mail de cadastro não chegou
+Busca: mensagem caixa spam entrega esperando demora recebeu chegar sumiu
 EMAIL_INDISPONIVEL REGISTRO_LIMITE
 
 ## Verificar a entrega do e-mail

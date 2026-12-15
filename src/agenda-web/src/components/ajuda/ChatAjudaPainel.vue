@@ -130,14 +130,13 @@ async function enviar(perguntaOriginal: string) {
     const retorno = await solicitar<ResultadoDeAjuda>('/api/ajuda/consultas', 'POST', {
       pergunta: consultaLimpa.length >= 3 ? consultaLimpa : 'ajuda agenda contatos',
     })
-    const textoResposta =
-      retorno.modo === 'sem-fontes' ? respostaLocalRapida(perguntaOriginal) : retorno.resposta
     mensagens.value.push({
       id: `a-${Date.now()}`,
       autor: 'assistente',
-      texto: textoResposta,
+      texto: retorno.resposta,
       horario: horaAtual(),
       fontes: retorno.fontes,
+      modo: retorno.modo,
       acoes,
     })
   } catch (falha) {

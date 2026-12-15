@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BaseButton from '../ui/BaseButton.vue'
-import type { FonteDeSuporte } from '../../services/api'
+import type { FonteDeSuporte, ResultadoDeAjuda } from '../../services/api'
 
 export interface AcaoAssistidaChat {
   id: 'novo-contato' | 'perfil' | 'alternar-tema' | 'recuperar-senha'
@@ -13,6 +13,7 @@ export interface MensagemChat {
   texto: string
   horario: string
   fontes?: FonteDeSuporte[]
+  modo?: ResultadoDeAjuda['modo']
   acoes?: AcaoAssistidaChat[]
 }
 
@@ -50,6 +51,7 @@ const emitir = defineEmits<{
         </div>
 
         <div v-if="item.fontes?.length" class="bolha-fontes">
+          <small>{{ item.modo === 'gerado' ? 'Fontes da resposta' : 'Trechos da base de suporte' }}</small>
           <details v-for="fonte in item.fontes" :key="fonte.id" class="fonte-item">
             <summary>{{ fonte.titulo }} · {{ fonte.secao }}</summary>
             <p class="fonte-trecho">{{ fonte.trecho }}</p>

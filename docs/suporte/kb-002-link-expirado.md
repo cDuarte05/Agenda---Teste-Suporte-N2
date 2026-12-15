@@ -1,4 +1,5 @@
 # KB-002 | Link de cadastro expirado ou inválido
+Busca: cadastro verificar validação vencer expirar vencido confirmação
 REGISTRO_TOKEN_INVALIDO REGISTRO_VERIFICACAO_NECESSARIA
 
 ## Solicitar um novo link

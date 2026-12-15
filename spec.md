@@ -109,3 +109,9 @@
 - **Frontend Vue.** Manter componentes separados para widget de ajuda, DDI e máscara, contatos, Meu Perfil, papel de parede e fluxos de autenticação.
 - **Testes.** Usar xUnit com Moq e FluentAssertions para cobrir regras, handlers, validadores, serviços e isolamento. Usar Vitest e Vue Test Utils para máscara/DDI, formulários e widget de ajuda.
 - **Containers.** Manter build multi-stage em Dockerfile e orquestrar API, frontend, banco e RabbitMQ no `docker-compose.yml`, incluindo Worker e caixa de e-mail de teste. A demonstração em Compose deve funcionar sem chaves de SaaS.
+
+### 13.1 Aceite da recuperação de conhecimento
+
+- Recuperar pelos códigos exatos com prioridade e usar busca lexical como modo local. Quando Gemini estiver configurado, combinar ranking textual e vetorial e invalidar a versão do índice se a base mudar.
+- Apresentar até três trechos da base e validar as fontes indicadas pela Groq. Sem evidência, orientar a reformular. Na falha do provedor, manter a busca local e os artigos.
+- Enviar aos provedores somente termos filtrados e conteúdo público da base, com diagnóstico por status e duração. Os dados de criação e busca de contatos permanecem na agenda.

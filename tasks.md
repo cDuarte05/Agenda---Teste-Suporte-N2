@@ -34,3 +34,7 @@
 
 - [x] T40 · Verificar a outbox sem broker. A API aceitou com HTTP 202, o Mailpit permaneceu vazio e o Worker entregou uma mensagem após iniciar o RabbitMQ. O token recebido passou na verificação com HTTP 200.
 - [ ] T41 · Provisionar broker privado, Worker e chaves persistentes no Railway. Confirmar cadastro e recuperação em caixa externa após ativar a fila.
+
+- [x] T42 · Completar o RAG com índice Gemini versionado, fusão de rankings e recuperação textual sem chaves.
+- [x] T43 · Validar códigos exatos, corpus, privacidade, fallback, persistência do índice e adaptação HTTP com provedores simulados.
+- [ ] T44 · Medir Recall@3 com Gemini real, revisar as fontes e habilitar a busca vetorial pública após avaliar a cota.

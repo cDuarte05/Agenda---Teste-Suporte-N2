@@ -86,6 +86,8 @@ npm run build
 
 ## Documentação
 
+- [RAG de suporte, testes sem chaves e diagnóstico dos provedores](docs/suporte/rag.md)
+
 - [Arquitetura e Árvore de Componentes](docs/ARCHITECTURE.md)
 - [Decisões de UI/UX e Design System](docs/UX-DESIGN.md)
 - [Especificação (spec.md)](spec.md), [Plano (plan.md)](plan.md) e [Tarefas (tasks.md)](tasks.md)

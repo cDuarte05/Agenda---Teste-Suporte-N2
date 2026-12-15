@@ -74,3 +74,7 @@ Em seguida, alinhar a recuperação a 15 minutos, validação de confirmação e
 A recuperação preserva o contrato /api/recuperacao-senha com solicitacoes, validacoes e redefinicoes. O link recebido usa /reset-password?token=…, e a API valida confirmação e hash antes de consumir o token junto com a troca de senha. JWT usa cookie no Vue e header Bearer para a API. A renovação usa o token vigente e troca seu identificador em transação. Logout e troca de senha invalidam as credenciais antigas.
 
 As consultas de contatos, perfil e mídias usam Dapper nos dois bancos. As escritas mantêm EF Core e seus índices. AutoMapper mapeia resultados do CRUD e FluentValidation valida os contratos. O Swagger registra Bearer para operações protegidas. A outbox e o Worker RabbitMQ estão no Compose com Mailpit. A produção pode usar Brevo direto até receber infraestrutura própria para a fila.
+
+### RAG de suporte
+
+Manter o percurso Markdown → recuperação textual ou híbrida → síntese opcional → fontes verificadas. O índice Gemini se limita à base pública e é versionado por seu conteúdo. A busca por código e a busca textual funcionam sem chaves. A avaliação de recuperação usa Recall@3 com um repertório de perguntas fictícias. Consulte docs/suporte/rag.md para o roteiro operacional e a avaliação externa optativa.

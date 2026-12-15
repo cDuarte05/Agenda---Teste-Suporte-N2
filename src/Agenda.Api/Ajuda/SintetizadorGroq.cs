@@ -56,7 +56,7 @@ public sealed class SintetizadorGroq(HttpClient cliente, IConfiguration configur
                 !string.IsNullOrWhiteSpace(sintese.Resposta) &&
                 sintese.Fontes.All(id => fontes.Any(fonte => fonte.Id == id)) ? sintese : null;
         }
-        catch (Exception falha) when (falha is HttpRequestException or JsonException ||
+        catch (Exception falha) when (falha is HttpRequestException or JsonException or NotSupportedException ||
             falha is OperationCanceledException && !cancelamento.IsCancellationRequested)
         {
             logger.LogWarning("Falha na síntese de ajuda, tipo {Tipo}", falha.GetType().Name);

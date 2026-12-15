@@ -49,7 +49,11 @@ public sealed class PerfilController(BancoDaAgenda banco, UserManager<IdentityUs
         var perfil = await ObterOuCriarPerfil(usuario, cancelamento);
         perfil.Nome = dados.Nome.Trim();
         perfil.PaisTelefone = telefone!.Pais;
-        usuario.PhoneNumber = telefone.Digitos;
+        if (usuario.PhoneNumber != telefone.Digitos)
+        {
+            usuario.PhoneNumber = telefone.Digitos;
+            usuario.PhoneNumberConfirmed = false;
+        }
         var resultado = await usuarios.UpdateAsync(usuario);
         if (!resultado.Succeeded) return Problem(title: "Não foi possível salvar o perfil.", statusCode: 409);
         await transacao.CommitAsync(cancelamento);

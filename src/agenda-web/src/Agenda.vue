@@ -36,13 +36,15 @@ const aba = ref<'contatos' | 'perfil'>('contatos')
 const padrao: Preferencias = { tema: 'claro', papelDeParede: 'padrao', papelDeParedeId: null }
 const preferencias = ref<Preferencias>({ ...padrao })
 const avatarPendente = ref<File | null>()
+let geracaoSessao = 0
 watch(() => preferencias.value.tema,
   tema => document.documentElement.classList.toggle('agenda-escura', tema === 'escuro'))
 
 async function carregarPreferencias() {
+  const geracao = geracaoSessao
   try {
     const dados = await solicitar<Preferencias>('/api/perfil/preferencias')
-    if (estado.value === 'agenda') preferencias.value = dados
+    if (estado.value === 'agenda' && geracao === geracaoSessao) preferencias.value = dados
   } catch { /* A lista continua disponível com o tema atual. */ }
 }
 
@@ -57,7 +59,7 @@ async function carregar(numero = 1) {
     if (abriuSessao) void carregarPreferencias()
   } catch (falha) {
     if (falha instanceof ErroDaApi && falha.status === 401) {
-      estado.value = 'acesso'
+      limparSessao()
     } else {
       mensagem.value = 'Não foi possível carregar os contatos.'
     }
@@ -157,14 +159,19 @@ async function sair() {
   mensagem.value = ''
   try {
     await solicitar('/api/sessao/sair', 'POST')
-    pagina.value = { itens: [], pagina: 1, tamanho: 10, total: 0 }
-    preferencias.value = { ...padrao }
-    aba.value = 'contatos'
-    busca.value = termoAplicado.value = aviso.value = ''
-    estado.value = 'acesso'
+    limparSessao()
   } catch {
     mensagem.value = 'Não foi possível encerrar a sessão. Tente novamente.'
   }
+}
+
+function limparSessao() {
+  geracaoSessao++
+  pagina.value = { itens: [], pagina: 1, tamanho: 10, total: 0 }
+  preferencias.value = { ...padrao }
+  aba.value = 'contatos'
+  busca.value = termoAplicado.value = aviso.value = ''
+  estado.value = 'acesso'
 }
 
 function voltarParaAcesso(email = '') {

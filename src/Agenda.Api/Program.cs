@@ -1,4 +1,6 @@
 using Agenda.Api.Contatos;
+using Agenda.Api.Autenticacao;
+using System.Threading.RateLimiting;
 using Agenda.Api.Infraestrutura;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +16,12 @@ construtor.Services.AddProblemDetails(opcoes => opcoes.CustomizeProblemDetails =
     contexto.ProblemDetails.Extensions["traceId"] = contexto.HttpContext.TraceIdentifier);
 construtor.Services.AddAntiforgery(opcoes => opcoes.HeaderName = "X-CSRF-TOKEN");
 construtor.Services.AddDbContext<BancoDaAgenda>(opcoes => opcoes.UseSqlite(conexao));
-construtor.Services.AddIdentity<IdentityUser, IdentityRole>()
+construtor.Services.AddIdentity<IdentityUser, IdentityRole>(opcoes =>
+{
+    opcoes.Password.RequiredLength = 8;
+    opcoes.User.RequireUniqueEmail = true;
+    opcoes.SignIn.RequireConfirmedEmail = true;
+})
     .AddEntityFrameworkStores<BancoDaAgenda>();
 construtor.Services.ConfigureApplicationCookie(opcoes =>
 {
@@ -37,6 +44,17 @@ construtor.Services.AddScoped<IValidator<DadosContato>, ValidadorDeContato>();
 construtor.Services.AddScoped<IRepositorioDeContatos, RepositorioDeContatos>();
 construtor.Services.AddScoped<ComandosDeContatos>();
 construtor.Services.AddScoped<ConsultasDeContatos>();
+construtor.Services.Configure<ConfiguracaoDeEmail>(construtor.Configuration.GetSection("Email"));
+construtor.Services.AddSingleton(TimeProvider.System);
+construtor.Services.AddScoped<IEnviadorDeEmail, EnviadorSmtp>();
+construtor.Services.AddScoped<ServicoDeCadastro>();
+construtor.Services.AddRateLimiter(opcoes =>
+{
+    opcoes.RejectionStatusCode = 429;
+    opcoes.AddPolicy("solicitacoes-de-cadastro", contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(15) }));
+});
 construtor.Services.AddSwaggerGen();
 
 var aplicacao = construtor.Build();
@@ -63,6 +81,7 @@ if (aplicacao.Environment.IsDevelopment() || demonstracao)
 }
 aplicacao.UseAuthentication();
 aplicacao.UseAuthorization();
+aplicacao.UseRateLimiter();
 aplicacao.MapControllers();
 aplicacao.MapGet("/health/live", () => Results.Ok());
 aplicacao.MapGet("/health/ready", async (BancoDaAgenda banco, CancellationToken cancelamento) =>

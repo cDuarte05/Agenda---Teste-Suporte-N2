@@ -26,6 +26,17 @@ public sealed class RegrasDeContato
         contato.Atualizar(dados);
         Assert.Equal("Ana D’Ávila", contato.Nome);
         Assert.Equal("ana@example.com", contato.Email);
-        Assert.Equal("+5511987654321", contato.Telefone);
+        Assert.Equal("5511987654321", contato.Telefone);
+        Assert.Equal("+5511987654321", contato.ParaDto().Telefone);
+    }
+
+    [Theory]
+    [InlineData("PT", "+351912345678", "351912345678")]
+    [InlineData("US", "+12025550123", "12025550123")]
+    [InlineData("CA", "+12025550123", null)]
+    [InlineData("BR", "+351912345678", null)]
+    public void ConfrontarTelefoneComPaisSelecionado(string pais, string entrada, string? esperado)
+    {
+        Assert.Equal(esperado, TelefoneInternacional.DeContato(entrada, pais)?.Digitos);
     }
 }

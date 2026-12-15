@@ -17,6 +17,73 @@ namespace Agenda.Api.Infraestrutura.Migracoes
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("Agenda.Api.Autenticacao.PerfilDaAgenda", b =>
+                {
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PaisTelefone")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("PerfisDaAgenda");
+                });
+
+            modelBuilder.Entity("Agenda.Api.Autenticacao.RegistroPendente", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("AutorizacaoExpiraEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Concluido")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EmailNormalizado")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enviado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ExpiraEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HashAutorizacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HashToken")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HashAutorizacao")
+                        .IsUnique();
+
+                    b.HasIndex("HashToken")
+                        .IsUnique();
+
+                    b.HasIndex("EmailNormalizado", "Id");
+
+                    b.ToTable("RegistrosPendentes");
+                });
+
             modelBuilder.Entity("Agenda.Api.Contatos.Contato", b =>
                 {
                     b.Property<Guid>("Id")
@@ -32,6 +99,10 @@ namespace Agenda.Api.Infraestrutura.Migracoes
                         .HasColumnType("TEXT");
 
                     b.Property<string>("NomeNormalizado")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PaisTelefone")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -243,6 +314,15 @@ namespace Agenda.Api.Infraestrutura.Migracoes
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Agenda.Api.Autenticacao.PerfilDaAgenda", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithOne()
+                        .HasForeignKey("Agenda.Api.Autenticacao.PerfilDaAgenda", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Agenda.Api.Contatos.Contato", b =>

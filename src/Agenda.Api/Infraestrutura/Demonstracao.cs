@@ -8,10 +8,19 @@ public static class Demonstracao
     {
         foreach (var email in new[] { "analista@example.com", "revisor@example.com" })
         {
-            if (await usuarios.FindByNameAsync(email) is not null) continue;
+            var existente = await usuarios.FindByNameAsync(email);
+            if (existente is not null)
+            {
+                if (!existente.EmailConfirmed)
+                {
+                    existente.EmailConfirmed = true;
+                    await usuarios.UpdateAsync(existente);
+                }
+                continue;
+            }
 
             var resultado = await usuarios.CreateAsync(
-                new IdentityUser { UserName = email, Email = email }, "Agenda-N2!2026");
+                new IdentityUser { UserName = email, Email = email, EmailConfirmed = true }, "Agenda-N2!2026");
             if (!resultado.Succeeded)
                 throw new InvalidOperationException("Não foi possível criar a conta de demonstração.");
         }

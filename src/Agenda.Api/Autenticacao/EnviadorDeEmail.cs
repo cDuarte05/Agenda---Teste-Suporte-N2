@@ -44,6 +44,7 @@ public sealed class ConfiguracaoDeEmail
 public interface IEnviadorDeEmail
 {
     Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento);
+    Task EnviarRecuperacaoAsync(string destinatario, string token, CancellationToken cancelamento);
 }
 
 public sealed class FalhaNoEnvioDeEmail : Exception;
@@ -51,6 +52,12 @@ public sealed class FalhaNoEnvioDeEmail : Exception;
 internal static class MensagemDeVerificacao
 {
     public const string Assunto = "Verifique seu e-mail na Agenda telefônica";
+
+    public static string CriarTextoDeRecuperacao(string origem, string token)
+    {
+        var link = $"{origem.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(token)}";
+        return $"Abra este link para redefinir sua senha:\n\n{link}\n\nO link vale por 15 minutos.";
+    }
 
     public static string CriarTexto(string origem, string token)
     {
@@ -61,15 +68,23 @@ internal static class MensagemDeVerificacao
 
 public sealed class EnviadorSmtp(IOptions<ConfiguracaoDeEmail> configuracao) : IEnviadorDeEmail
 {
-    public async Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento)
+    public Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+        Enviar(destinatario, MensagemDeVerificacao.Assunto,
+            MensagemDeVerificacao.CriarTexto(configuracao.Value.OrigemPublica, token), cancelamento);
+
+    public Task EnviarRecuperacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+        Enviar(destinatario, "Redefinir senha da Agenda telefônica",
+            MensagemDeVerificacao.CriarTextoDeRecuperacao(configuracao.Value.OrigemPublica, token), cancelamento);
+
+    private async Task Enviar(string destinatario, string assunto, string texto, CancellationToken cancelamento)
     {
         var opcoes = configuracao.Value;
         if (string.IsNullOrWhiteSpace(opcoes.Servidor)) throw new FalhaNoEnvioDeEmail();
 
         using var mensagem = new MimeMessage
         {
-            Subject = MensagemDeVerificacao.Assunto,
-            Body = new TextPart("plain") { Text = MensagemDeVerificacao.CriarTexto(opcoes.OrigemPublica, token) }
+            Subject = assunto,
+            Body = new TextPart("plain") { Text = texto }
         };
         mensagem.From.Add(MailboxAddress.Parse(opcoes.Remetente));
         mensagem.To.Add(new MailboxAddress("", destinatario));

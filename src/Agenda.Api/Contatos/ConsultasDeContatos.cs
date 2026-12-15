@@ -1,39 +1,72 @@
 using Agenda.Api.Infraestrutura;
+using AutoMapper;
+using Dapper;
 using Microsoft.EntityFrameworkCore;
 
 namespace Agenda.Api.Contatos;
 
-public sealed class ConsultasDeContatos(BancoDaAgenda banco)
+public sealed class ConsultasDeContatos(BancoDaAgenda banco, IMapper mapeador)
 {
-    private IQueryable<Contato> DaAgenda(string proprietario) =>
-        banco.Contatos.AsNoTracking().Where(c => c.ProprietarioId == proprietario);
+    private string Projetar => $"""
+        SELECT CAST(c."Id" AS text) AS Id, c."Nome" AS Nome, c."Email" AS Email,
+               c."Telefone" AS Telefone, c."PaisTelefone" AS PaisTelefone,
+               (SELECT CAST(m."Id" AS text) FROM {banco.Tabela("Midias")} m
+                WHERE m."ContatoId" = c."Id" AND m."UsuarioId" = @Proprietario LIMIT 1) AS AvatarId
+        FROM {banco.Tabela("Contatos")} c WHERE c."ProprietarioId" = @Proprietario
+        """;
 
-    public Task<ContatoDto?> ObterAsync(string proprietario, Guid id, CancellationToken cancelamento) =>
-        DaAgenda(proprietario).Where(c => c.Id == id)
-            .Select(c => new ContatoDto(c.Id, c.Nome, c.Email, "+" + c.Telefone, c.PaisTelefone,
-                banco.Midias.Where(m => m.UsuarioId == proprietario && m.ContatoId == c.Id).Select(m => (Guid?)m.Id).FirstOrDefault()))
-            .SingleOrDefaultAsync(cancelamento);
+    public async Task<ContatoDto?> ObterAsync(string proprietario, Guid id, CancellationToken cancelamento)
+    {
+        var linha = await banco.Database.GetDbConnection().QuerySingleOrDefaultAsync<LinhaDeContato>(
+            new CommandDefinition(Projetar + """ AND c."Id" = @Id""",
+                new { Proprietario = proprietario, Id = id }, cancellationToken: cancelamento));
+        return linha is null ? null : mapeador.Map<ContatoDto>(linha);
+    }
 
     public async Task<PaginaDeContatos> ListarAsync(
         string proprietario, string? busca, int pagina, int tamanho, CancellationToken cancelamento)
     {
-        var contatos = DaAgenda(proprietario);
-        if (!string.IsNullOrWhiteSpace(busca))
+        var termo = busca?.Trim() ?? "";
+        var telefone = TelefoneInternacional.ApenasDigitos(termo);
+        var filtro = termo.Length == 0 ? "" : $"""
+             AND ({Contem("NomeNormalizado", "Nome")} OR {Contem("Email", "Email")}
+               OR (@BuscarTelefone AND {Contem("Telefone", "Telefone")}))
+            """;
+        var parametros = new
         {
-            var termo = busca.Trim().ToUpperInvariant();
-            var email = busca.Trim().ToLowerInvariant();
-            var telefone = TelefoneInternacional.ApenasDigitos(busca);
-            var buscarTelefone = telefone.Length > 0 && !busca.Any(char.IsLetter);
-            contatos = contatos.Where(c => c.NomeNormalizado.Contains(termo) || c.Email.Contains(email) ||
-                (buscarTelefone && c.Telefone.Contains(telefone)));
-        }
+            Proprietario = proprietario, Nome = termo.ToUpperInvariant(), Email = termo.ToLowerInvariant(),
+            Telefone = telefone, BuscarTelefone = telefone.Length > 0 && !termo.Any(char.IsLetter),
+            Tamanho = tamanho, Inicio = (pagina - 1) * tamanho
+        };
 
-        var total = await contatos.CountAsync(cancelamento);
-        var itens = await contatos.OrderBy(c => c.NomeNormalizado).ThenBy(c => c.Id)
-            .Skip((pagina - 1) * tamanho).Take(tamanho)
-            .Select(c => new ContatoDto(c.Id, c.Nome, c.Email, "+" + c.Telefone, c.PaisTelefone,
-                banco.Midias.Where(m => m.UsuarioId == proprietario && m.ContatoId == c.Id).Select(m => (Guid?)m.Id).FirstOrDefault()))
-            .ToListAsync(cancelamento);
-        return new(itens, total, pagina, tamanho);
+        var conexao = banco.Database.GetDbConnection();
+        var total = await conexao.ExecuteScalarAsync<int>(new CommandDefinition(
+            $"""SELECT COUNT(*) FROM {banco.Tabela("Contatos")} c WHERE c."ProprietarioId" = @Proprietario""" + filtro,
+            parametros, cancellationToken: cancelamento));
+        var linhas = await conexao.QueryAsync<LinhaDeContato>(new CommandDefinition(
+            Projetar + filtro + """ ORDER BY c."NomeNormalizado", c."Id" LIMIT @Tamanho OFFSET @Inicio""",
+            parametros, cancellationToken: cancelamento));
+        return new(mapeador.Map<List<ContatoDto>>(linhas), total, pagina, tamanho);
     }
+
+    private string Contem(string coluna, string parametro) => banco is BancoPostgres
+        ? $"""strpos(c."{coluna}", @{parametro}) > 0"""
+        : $"""instr(c."{coluna}", @{parametro}) > 0""";
+}
+
+internal sealed class LinhaDeContato
+{
+    public string Id { get; init; } = "";
+    public string Nome { get; init; } = "";
+    public string Email { get; init; } = "";
+    public string Telefone { get; init; } = "";
+    public string PaisTelefone { get; init; } = "";
+    public string? AvatarId { get; init; }
+}
+
+public sealed class MapeamentoDeContatos : Profile
+{
+    public MapeamentoDeContatos() => CreateMap<LinhaDeContato, ContatoDto>()
+        .ConvertUsing(linha => new ContatoDto(Guid.Parse(linha.Id), linha.Nome, linha.Email,
+            "+" + linha.Telefone, linha.PaisTelefone, linha.AvatarId == null ? null : Guid.Parse(linha.AvatarId)));
 }

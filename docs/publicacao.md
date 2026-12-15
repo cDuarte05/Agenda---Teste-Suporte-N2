@@ -34,4 +34,23 @@ A produção usa a API HTTPS do Brevo porque o Railway desabilita a saída SMTP 
 3. Conclua o cadastro, faça login, crie um contato e confira se ele reaparece após sair e entrar de novo.
 4. Se o e-mail falhar, consulte os logs do Railway e os logs transacionais do Brevo. Em caso de erro de autorização, verifique a chave, a permissão de envio e a política de IP. Se o link apontar para o destino incorreto, confira `APP_BASE_URL`. A resposta HTTP 202 confirma a aceitação da solicitação. A entrega deve ser confirmada na caixa de destino.
 
-As migrations PostgreSQL provisionam um banco novo. Para transferir dados de SQLite, prepare uma migração com backup e preserve os vínculos de cada usuário. Para testar PostgreSQL localmente, execute `docker compose -f compose.yaml -f compose.postgres.yaml up --build`.
+As migrations PostgreSQL provisionam um banco novo. Para transferir dados de SQLite, prepare uma migração com backup e preserve os vínculos de cada usuário. Para testar PostgreSQL localmente, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`.
+
+## Operação do JWT e da fila
+
+A interface usa JWT em cookie HttpOnly e antiforgery na escrita. O JWT dura 30 minutos. Clientes Bearer usam a mesma validação de assinatura, emissor, audiência, prazo e sessão. O logout revoga o identificador da sessão no banco. A troca ou a redefinição de senha invalida tokens emitidos com o carimbo anterior do Identity.
+
+No Swagger local, obtenha o token com `POST /api/sessao/bearer` e informe o valor de `access_token` no botão **Authorize**. Clientes de API chamam `GET /api/sessao/token` e enviam o cookie e `X-CSRF-TOKEN` ao solicitar o primeiro token. Com Bearer válido, use `POST /api/sessao/renovar` antes do vencimento e substitua o token pelo retornado. O token anterior é revogado.
+
+| Sintoma | Verificação N2 |
+|---|---|
+| Link de recuperação inválido | Compare o horário da solicitação com o prazo de 15 minutos. Confira se já foi usado. Solicite um novo link para reproduzir, sem copiar o token. |
+| A API respondeu 202, mas o e-mail não chegou | Veja `docker compose logs worker rabbitmq`. Na publicação, confira o estado do provedor transacional. O 202 confirma a aceitação da solicitação, e a caixa de destino confirma a entrega. |
+| Envio falhou repetidamente | O Worker tenta novamente com atraso. Na quarta falha encaminha a mensagem para `agenda.email.falhas`. Use o ID do evento para investigar e corrija broker, remetente ou provedor antes de solicitar um novo link. |
+| Cliente recebeu 401 | Confira validade do JWT e política de revogação. Faça novo login após expiração, logout ou troca de senha. Registre horário, versão, rota e status sem reproduzir cabeçalhos de credenciais. |
+
+Em produção, use uma `JWT_CHAVE` de alta entropia com pelo menos 32 bytes. A demonstração pode usar uma chave efêmera, que exige novo login após reiniciar a API. Para ativar a entrega assíncrona no Railway, disponibilize um broker durável e um Worker privado, com a mesma conexão PostgreSQL e chaves de Data Protection persistentes e compartilhadas com a API. Configure `FilaEmail__Ativa=true` na API e no Worker, `FilaEmail__Worker=true` no Worker, `FilaEmail__Uri` com a conexão AMQP/AMQPS e `FilaEmail__Chaves` com o caminho das chaves compartilhadas. Reserve um volume persistente adequado ou implemente armazenamento compartilhado de chaves se os serviços tiverem volumes isolados.
+
+A outbox grava o evento junto à emissão do token. O RabbitMQ recebe apenas o ID. O conteúdo permanece cifrado no banco até a entrega, expiração ou falha definitiva. O Worker deduplica mensagens já processadas. Se o provedor aceitar o e-mail e o processo cair antes de confirmar no banco, um reenvio ainda é possível. O Compose local usa MailKit e Mailpit. A configuração publicada existente pode continuar com Brevo HTTPS direto até a infraestrutura de fila estar disponível.
+
+O AutoMapper aceita `AUTOMAPPER_LICENCA`. Verifique a licença aplicável ao ambiente antes da implantação. [Licenciamento do AutoMapper](https://luckypennysoftware.com/faq)

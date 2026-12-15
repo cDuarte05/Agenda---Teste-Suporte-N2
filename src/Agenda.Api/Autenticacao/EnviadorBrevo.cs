@@ -6,7 +6,15 @@ namespace Agenda.Api.Autenticacao;
 public sealed class EnviadorBrevo(HttpClient cliente, IOptions<ConfiguracaoDeEmail> configuracao,
     ILogger<EnviadorBrevo> logger) : IEnviadorDeEmail
 {
-    public async Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento)
+    public Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+        Enviar(destinatario, MensagemDeVerificacao.Assunto,
+            MensagemDeVerificacao.CriarTexto(configuracao.Value.OrigemPublica, token), cancelamento);
+
+    public Task EnviarRecuperacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+        Enviar(destinatario, "Redefinir senha da Agenda telefônica",
+            MensagemDeVerificacao.CriarTextoDeRecuperacao(configuracao.Value.OrigemPublica, token), cancelamento);
+
+    private async Task Enviar(string destinatario, string assunto, string texto, CancellationToken cancelamento)
     {
         var opcoes = configuracao.Value;
         using var pedido = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email")
@@ -15,8 +23,8 @@ public sealed class EnviadorBrevo(HttpClient cliente, IOptions<ConfiguracaoDeEma
             {
                 sender = new { name = "Agenda telefônica", email = MimeKit.MailboxAddress.Parse(opcoes.Remetente).Address },
                 to = new[] { new { email = destinatario } },
-                subject = MensagemDeVerificacao.Assunto,
-                textContent = MensagemDeVerificacao.CriarTexto(opcoes.OrigemPublica, token)
+                subject = assunto,
+                textContent = texto
             })
         };
         pedido.Headers.Add("api-key", opcoes.ChaveBrevo);

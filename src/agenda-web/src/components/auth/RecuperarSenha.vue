@@ -49,12 +49,12 @@ function solicitarCodigo() {
 
 function validarToken() {
   return executar(async () => {
-    const resposta = await solicitar<{ emailMascarado: string }>(
+    const resposta = await solicitar<{ emailMascarado?: string }>(
       '/api/recuperacao-senha/validacoes',
       'POST',
       { token: token.value.trim() },
     )
-    emailMascarado.value = resposta.emailMascarado
+    emailMascarado.value = resposta.emailMascarado ?? ''
     mensagem.value = 'Código confirmado. Defina sua nova senha.'
     etapa.value = 'redefinir'
   })
@@ -69,6 +69,7 @@ function redefinir() {
     await solicitar('/api/recuperacao-senha/redefinicoes', 'POST', {
       token: token.value.trim(),
       novaSenha: novaSenha.value,
+      confirmarSenha: confirmarSenha.value,
     })
     emitir('concluiu')
   })
@@ -131,7 +132,7 @@ onMounted(() => {
     </form>
 
     <form v-else class="formulario" @submit.prevent="redefinir">
-      <BaseInput id="recuperacao-conta" :model-value="emailMascarado" label="Conta" readonly />
+      <BaseInput v-if="emailMascarado" id="recuperacao-conta" :model-value="emailMascarado" label="Conta" readonly />
       <BaseInput
         id="recuperacao-nova-senha"
         v-model="novaSenha"

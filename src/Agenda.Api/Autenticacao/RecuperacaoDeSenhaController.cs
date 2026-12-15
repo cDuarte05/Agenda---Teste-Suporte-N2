@@ -1,216 +1,140 @@
-using System.ComponentModel.DataAnnotations;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using MailKit.Net.Smtp;
-using MailKit.Security;
+using System.Security.Cryptography;
+using System.Text;
+using Agenda.Api.Infraestrutura;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
-using MimeKit;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Agenda.Api.Autenticacao;
 
 [ApiController, AllowAnonymous, Route("api/recuperacao-senha")]
 [ResponseCache(NoStore = true)]
-public sealed class RecuperacaoDeSenhaController(
-    UserManager<IdentityUser> usuarios,
-    IDataProtectionProvider protecao,
-    IOptions<ConfiguracaoDeEmail> configuracaoEmail,
-    IHttpClientFactory httpFactory,
-    ILogger<RecuperacaoDeSenhaController> logger) : ControllerBase
+public sealed class RecuperacaoDeSenhaController(BancoDaAgenda banco, UserManager<IdentityUser> usuarios,
+    EntregaTransacional entrega, TimeProvider relogio, ILogger<RecuperacaoDeSenhaController> logger) : ControllerBase
 {
-    private const string Proposito = "Agenda.RecuperacaoSenha.v1";
-
     [HttpPost("solicitacoes"), EnableRateLimiting("solicitacoes-de-cadastro")]
-    public async Task<IActionResult> Solicitar(SolicitacaoRecuperacao dados, CancellationToken cancelamento)
+    public async Task<IActionResult> Solicitar(SolicitacaoRecuperacao dados,
+        [FromServices] IValidator<SolicitacaoRecuperacao> validador, CancellationToken cancelamento)
     {
-        var email = dados.Email.Trim();
-        var usuario = await usuarios.FindByEmailAsync(email);
-        if (usuario is null || !usuario.EmailConfirmed || string.IsNullOrWhiteSpace(usuario.Email))
+        var validacao = await validador.ValidateAsync(dados, cancelamento);
+        if (!validacao.IsValid) return BadRequest(new ValidationProblemDetails(validacao.ToDictionary()));
+        var usuario = await usuarios.FindByEmailAsync(dados.Email.Trim());
+        if (usuario is { EmailConfirmed: true, Email.Length: > 0 })
         {
-            return Accepted(new
+            var agora = relogio.GetUtcNow().UtcDateTime;
+            if (!await banco.Recuperacoes.AnyAsync(item => item.UsuarioId == usuario.Id &&
+                    item.ExpiraEm > agora.AddMinutes(14), cancelamento))
             {
-                mensagem = "Se o endereço estiver cadastrado, você receberá as instruções para redefinir sua senha."
-            });
-        }
-
-        var protetor = protecao.CreateProtector(Proposito).ToTimeLimitedDataProtector();
-        var carga = $"{usuario.Id}\n{usuario.SecurityStamp ?? ""}";
-        var token = protetor.Protect(carga, TimeSpan.FromMinutes(30));
-
-        try
-        {
-            await EnviarEmailAsync(usuario.Email, token, cancelamento);
-        }
-        catch (FalhaNoEnvioDeEmail)
-        {
-            logger.LogWarning("Transporte de e-mail indisponível na recuperação de senha, traceId {TraceId}",
-                HttpContext.TraceIdentifier);
-            return Problema(503, "O envio de e-mail está indisponível. Tente novamente.", "EMAIL_INDISPONIVEL");
-        }
-
-        return Accepted(new
-        {
-            mensagem = "Se o endereço estiver cadastrado, você receberá as instruções para redefinir sua senha."
-        });
-    }
-
-    [HttpPost("validacoes")]
-    public async Task<IActionResult> Validar(ValidacaoRecuperacao dados)
-    {
-        var leitura = await LerTokenAsync(dados.Token);
-        if (leitura is null)
-            return Problema(400, "Link inválido ou expirado. Solicite uma nova recuperação.", "RECUPERACAO_TOKEN_INVALIDO");
-
-        var (usuario, expiraEm) = leitura.Value;
-        return Ok(new
-        {
-            emailMascarado = MascararEmail(usuario.Email ?? ""),
-            expiraEm
-        });
-    }
-
-    [HttpPost("redefinicoes")]
-    public async Task<IActionResult> Redefinir(RedefinicaoRecuperacao dados)
-    {
-        var leitura = await LerTokenAsync(dados.Token);
-        if (leitura is null)
-            return Problema(400, "Link inválido ou expirado. Solicite uma nova recuperação.", "RECUPERACAO_TOKEN_INVALIDO");
-
-        var (usuario, _) = leitura.Value;
-        foreach (var validador in usuarios.PasswordValidators)
-        {
-            var validacao = await validador.ValidateAsync(usuarios, usuario, dados.NovaSenha);
-            if (!validacao.Succeeded)
-            {
-                ModelState.AddModelError("novaSenha",
-                    "Use pelo menos 8 caracteres com maiúscula, minúscula, número e símbolo.");
-                return ValidationProblem(ModelState);
+                var token = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+                var registro = new RecuperacaoPendente
+                {
+                    Hash = Hash(token), UsuarioId = usuario.Id, Carimbo = usuario.SecurityStamp!,
+                    ExpiraEm = agora.AddMinutes(15)
+                };
+                banco.Recuperacoes.Add(registro);
+                if (entrega.UsaFila)
+                    entrega.Enfileirar(usuario.Email, token, "recuperacao", registro.ExpiraEm);
+                await banco.SaveChangesAsync(cancelamento);
+                if (!entrega.UsaFila)
+                {
+                    try { await entrega.Enviar(usuario.Email, token, "recuperacao", cancelamento); }
+                    catch (FalhaNoEnvioDeEmail)
+                    {
+                        logger.LogWarning("Falha no envio de recuperação, traceId {TraceId}", HttpContext.TraceIdentifier);
+                    }
+                }
             }
         }
 
-        usuario.PasswordHash = usuarios.PasswordHasher.HashPassword(usuario, dados.NovaSenha);
-        var resultado = await usuarios.UpdateSecurityStampAsync(usuario);
+        return Accepted(new { mensagem = "Se o endereço estiver cadastrado, você receberá as instruções para redefinir sua senha." });
+    }
+
+    [HttpPost("validacoes")]
+    public async Task<IActionResult> Validar(ValidacaoRecuperacao dados,
+        [FromServices] IValidator<ValidacaoRecuperacao> validador, CancellationToken cancelamento)
+    {
+        if (!(await validador.ValidateAsync(dados, cancelamento)).IsValid) return LinkInvalido();
+        var registro = await Encontrar(dados.Token, cancelamento);
+        var usuario = registro is null ? null : await usuarios.FindByIdAsync(registro.UsuarioId);
+        return usuario is null || registro?.Carimbo != usuario.SecurityStamp ? LinkInvalido() :
+            Ok(new { expiraEm = registro!.ExpiraEm });
+    }
+
+    [HttpPost("redefinicoes")]
+    public async Task<IActionResult> Redefinir(RedefinicaoRecuperacao dados,
+        [FromServices] IValidator<RedefinicaoRecuperacao> validador, CancellationToken cancelamento)
+    {
+        var validacao = await validador.ValidateAsync(dados, cancelamento);
+        if (!validacao.IsValid) return BadRequest(new ValidationProblemDetails(validacao.ToDictionary()));
+        await using var transacao = await banco.Database.BeginTransactionAsync(cancelamento);
+        var registro = await Encontrar(dados.Token, cancelamento);
+        var usuario = registro is null ? null : await usuarios.FindByIdAsync(registro.UsuarioId);
+        if (usuario is null || registro?.Carimbo != usuario.SecurityStamp) return LinkInvalido();
+
+        var afetados = await banco.Recuperacoes.Where(item => item.Hash == registro!.Hash && !item.Consumido)
+            .ExecuteUpdateAsync(definir => definir.SetProperty(item => item.Consumido, true), cancelamento);
+        if (afetados != 1) return LinkInvalido();
+
+        var tokenIdentity = await usuarios.GeneratePasswordResetTokenAsync(usuario);
+        var resultado = await usuarios.ResetPasswordAsync(usuario, tokenIdentity, dados.NovaSenha);
         if (!resultado.Succeeded)
-            return Problema(400, "Não foi possível redefinir a senha.", "RECUPERACAO_FALHA");
+        {
+            ModelState.AddModelError("novaSenha", "Use pelo menos 8 caracteres com maiúscula, minúscula, número e símbolo.");
+            return ValidationProblem(ModelState);
+        }
 
-        return Ok(new { mensagem = "Senha redefinida com sucesso." });
+        await transacao.CommitAsync(cancelamento);
+        return NoContent();
     }
 
-    private async Task<(IdentityUser Usuario, DateTime ExpiraEm)?> LerTokenAsync(string token)
+    private Task<RecuperacaoPendente?> Encontrar(string token, CancellationToken cancelamento)
     {
-        try
-        {
-            var protetor = protecao.CreateProtector(Proposito).ToTimeLimitedDataProtector();
-            var carga = protetor.Unprotect(token.Trim(), out var expiracao);
-            var partes = carga.Split('\n', 2);
-            if (partes.Length != 2) return null;
-
-            var usuario = await usuarios.FindByIdAsync(partes[0]);
-            if (usuario is null || (usuario.SecurityStamp ?? "") != partes[1]) return null;
-
-            return (usuario, expiracao.UtcDateTime);
-        }
-        catch
-        {
-            return null;
-        }
+        var agora = relogio.GetUtcNow().UtcDateTime;
+        var hash = Hash(token);
+        return banco.Recuperacoes.AsNoTracking()
+            .SingleOrDefaultAsync(item => item.Hash == hash && !item.Consumido && item.ExpiraEm > agora, cancelamento);
     }
 
-    private async Task EnviarEmailAsync(string destinatario, string token, CancellationToken cancelamento)
+    private static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token.Trim())));
+
+    private ObjectResult LinkInvalido() => Problem(title: "Link inválido ou expirado. Solicite uma nova recuperação.",
+        statusCode: 400, extensions: new Dictionary<string, object?> { ["codigo"] = "RECUPERACAO_TOKEN_INVALIDO" });
+}
+
+public sealed record SolicitacaoRecuperacao(string Email);
+public sealed record ValidacaoRecuperacao(string Token);
+public sealed record RedefinicaoRecuperacao(string Token, string NovaSenha, string ConfirmarSenha);
+
+public sealed class ValidarSolicitacaoRecuperacao : AbstractValidator<SolicitacaoRecuperacao>
+{
+    public ValidarSolicitacaoRecuperacao() => RuleFor(dados => dados.Email).NotEmpty().MaximumLength(254).EmailAddress();
+}
+
+public sealed class ValidarTokenRecuperacao : AbstractValidator<ValidacaoRecuperacao>
+{
+    public ValidarTokenRecuperacao() => RuleFor(dados => dados.Token).NotEmpty().Matches("^[A-Za-z0-9_-]{43}$");
+}
+
+public sealed class ValidarRedefinicaoRecuperacao : AbstractValidator<RedefinicaoRecuperacao>
+{
+    public ValidarRedefinicaoRecuperacao()
     {
-        var opcoes = configuracaoEmail.Value;
-        var origem = opcoes.OrigemPublica.TrimEnd('/');
-        var link = $"{origem}/?recuperar=redefinir#token={Uri.EscapeDataString(token)}";
-        const string assunto = "Redefinir senha da Agenda telefônica";
-        var corpo = $"Recebemos uma solicitação para redefinir sua senha:\n\n{link}\n\nO link vale por 30 minutos. Você também pode colar este código:\n{token}";
-
-        if (opcoes.Transporte == "brevo")
-        {
-            var cliente = httpFactory.CreateClient();
-            using var pedido = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email")
-            {
-                Content = JsonContent.Create(new
-                {
-                    sender = new { name = "Agenda telefônica", email = MailboxAddress.Parse(opcoes.Remetente).Address },
-                    to = new[] { new { email = destinatario } },
-                    subject = assunto,
-                    textContent = corpo
-                })
-            };
-            pedido.Headers.Add("api-key", opcoes.ChaveBrevo);
-            using var resposta = await cliente.SendAsync(pedido, HttpCompletionOption.ResponseHeadersRead, cancelamento);
-            if (!resposta.IsSuccessStatusCode) throw new FalhaNoEnvioDeEmail();
-            return;
-        }
-
-        if (opcoes.Transporte == "resend")
-        {
-            var cliente = httpFactory.CreateClient();
-            using var pedido = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails")
-            {
-                Content = JsonContent.Create(new
-                {
-                    from = opcoes.Remetente,
-                    to = new[] { destinatario },
-                    subject = assunto,
-                    text = corpo
-                })
-            };
-            pedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", opcoes.ChaveResend);
-            using var resposta = await cliente.SendAsync(pedido, HttpCompletionOption.ResponseHeadersRead, cancelamento);
-            if (!resposta.IsSuccessStatusCode) throw new FalhaNoEnvioDeEmail();
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(opcoes.Servidor)) throw new FalhaNoEnvioDeEmail();
-
-        using var mensagem = new MimeMessage
-        {
-            Subject = assunto,
-            Body = new TextPart("plain") { Text = corpo }
-        };
-        mensagem.From.Add(MailboxAddress.Parse(opcoes.Remetente));
-        mensagem.To.Add(new MailboxAddress("", destinatario));
-
-        using var smtp = new SmtpClient();
-        using var prazo = CancellationTokenSource.CreateLinkedTokenSource(cancelamento);
-        prazo.CancelAfter(TimeSpan.FromSeconds(12));
-        try
-        {
-            await smtp.ConnectAsync(opcoes.Servidor, opcoes.Porta, opcoes.Seguranca ??
-                SecureSocketOptions.StartTls, prazo.Token);
-            if (!string.IsNullOrWhiteSpace(opcoes.Usuario))
-                await smtp.AuthenticateAsync(opcoes.Usuario, opcoes.Senha ?? "", prazo.Token);
-            await smtp.SendAsync(new MailKit.SendRequest(mensagem), prazo.Token);
-        }
-        catch (Exception erro) when (erro is SmtpCommandException or SmtpProtocolException or IOException
-            or System.Net.Sockets.SocketException or MailKit.Security.AuthenticationException or SslHandshakeException ||
-            erro is OperationCanceledException && !cancelamento.IsCancellationRequested)
-        {
-            throw new FalhaNoEnvioDeEmail();
-        }
-    }
-
-    private ObjectResult Problema(int status, string titulo, string codigo) =>
-        Problem(title: titulo, statusCode: status,
-            extensions: new Dictionary<string, object?> { ["codigo"] = codigo });
-
-    private static string MascararEmail(string email)
-    {
-        var partes = email.Split('@');
-        if (partes.Length != 2) return "***";
-        var local = partes[0];
-        var visivel = local.Length <= 2 ? local[..1] : local[..2];
-        return $"{visivel}***@{partes[1]}";
+        RuleFor(dados => dados.Token).NotEmpty().Matches("^[A-Za-z0-9_-]{43}$");
+        RuleFor(dados => dados.NovaSenha).NotEmpty().Length(8, 256);
+        RuleFor(dados => dados.ConfirmarSenha).NotEmpty().Equal(dados => dados.NovaSenha)
+            .WithMessage("As senhas informadas não conferem.");
     }
 }
 
-public sealed record SolicitacaoRecuperacao([Required, EmailAddress, MaxLength(254)] string Email);
-public sealed record ValidacaoRecuperacao([Required, MaxLength(1024)] string Token);
-public sealed record RedefinicaoRecuperacao(
-    [Required, MaxLength(1024)] string Token,
-    [Required, MinLength(8), MaxLength(256)] string NovaSenha);
+public sealed class RecuperacaoPendente
+{
+    public string Hash { get; set; } = "";
+    public string UsuarioId { get; set; } = "";
+    public string Carimbo { get; set; } = "";
+    public DateTime ExpiraEm { get; set; }
+    public bool Consumido { get; set; }
+}

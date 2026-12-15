@@ -1,0 +1,60 @@
+services:
+  agenda:
+    image: "${COMPOSE_PROJECT_NAME:-agenda}-app"
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment: &ambiente
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Agenda: "Data Source=/dados/agenda.db"
+      FilaEmail__Ativa: "true"
+      FilaEmail__Uri: amqp://agenda:agenda-local@rabbitmq:5672/
+      FilaEmail__Chaves: /dados/chaves
+      JWT_CHAVE: ${JWT_CHAVE:-}
+      AUTOMAPPER_LICENCA: ${AUTOMAPPER_LICENCA:-}
+      Demonstracao: ${DEMONSTRACAO:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-agenda@example.com}
+      SMTP_SECURITY: ${SMTP_SECURITY:-None}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODELO: ${GROQ_MODELO:-openai/gpt-oss-20b}
+      EMAIL_TRANSPORTE: ${EMAIL_TRANSPORTE:-smtp}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+    volumes:
+      - agenda-dados:/dados
+  worker:
+    image: "${COMPOSE_PROJECT_NAME:-agenda}-app"
+    depends_on:
+      agenda:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: *ambiente
+      FilaEmail__Worker: "true"
+    volumes:
+      - agenda-dados:/dados
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: agenda
+      RABBITMQ_DEFAULT_PASS: agenda-local
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - agenda-fila:/var/lib/rabbitmq
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+volumes:
+  agenda-dados:
+  agenda-fila:

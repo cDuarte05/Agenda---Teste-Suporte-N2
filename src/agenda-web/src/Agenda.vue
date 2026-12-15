@@ -28,12 +28,12 @@ const RecuperarSenha = defineAsyncComponent(() => import('./components/auth/Recu
 
 const endereco = new URL(window.location.href)
 const verificarCadastro = endereco.searchParams.get('cadastro') === 'verificar'
-const recuperarSenha = endereco.searchParams.get('recuperar') === 'redefinir'
+const recuperarSenha = endereco.pathname === '/reset-password' || endereco.searchParams.get('recuperar') === 'redefinir'
 const tokenDaUrl = new URLSearchParams(endereco.hash.slice(1)).get('token') ?? undefined
 const tokenDoCadastro = ref(verificarCadastro ? tokenDaUrl : undefined)
-const tokenDaRecuperacao = ref(recuperarSenha ? tokenDaUrl : undefined)
+const tokenDaRecuperacao = ref(recuperarSenha ? endereco.searchParams.get('token') ?? tokenDaUrl : undefined)
 if (verificarCadastro || recuperarSenha) {
-  window.history.replaceState(null, '', endereco.pathname)
+  window.history.replaceState(null, '', recuperarSenha ? '/' : endereco.pathname)
 }
 
 const emailCadastrado = ref('')

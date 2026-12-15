@@ -9,15 +9,14 @@ namespace Agenda.Api.Perfis;
 
 [Authorize, ApiController]
 [ResponseCache(NoStore = true)]
-public sealed class MidiasController(BancoDaAgenda banco) : ControllerBase
+public sealed class MidiasController(BancoDaAgenda banco, ConsultasDePerfil consultas) : ControllerBase
 {
     private string UsuarioId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     [HttpGet("/api/midias/{id:guid}")]
     public async Task<IActionResult> Obter(Guid id, CancellationToken cancelamento)
     {
-        var midia = await banco.Midias.AsNoTracking().SingleOrDefaultAsync(
-            m => m.Id == id && m.UsuarioId == UsuarioId, cancelamento);
+        var midia = await consultas.Midia(UsuarioId, id, cancelamento);
         if (midia is null) return NotFound();
 
         Response.Headers["X-Content-Type-Options"] = "nosniff";

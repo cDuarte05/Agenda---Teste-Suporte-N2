@@ -68,3 +68,9 @@ src/
 A tag ux-refatoracao-validada-local registra a base visual. O cadastro por frase começa na bolha autenticada e passa pelo endpoint de rascunho .NET. A agenda só grava após confirmação no formulário existente. A busca assistida usa o filtro da conta. A ajuda documental preserva as fontes e o modo sem chaves.
 
 Em seguida, alinhar a recuperação a 15 minutos, validação de confirmação e consumo transacional. Separar leituras Dapper parametrizadas por usuário e escritas EF Core, mapear DTOs com AutoMapper e validar contratos com FluentValidation. Manter Identity para senhas e proteger a API com JWT, isolamento e Swagger Bearer. Usar outbox transacional e Worker RabbitMQ com deduplicação, retentativas e fila de falhas para os e-mails. Manter MailKit com Mailpit no Compose e Brevo por HTTPS na publicação. Validar SQLite/PostgreSQL e execução local em um comando antes de publicar na master.
+
+### Registro da implementação
+
+A recuperação preserva o contrato /api/recuperacao-senha com solicitacoes, validacoes e redefinicoes. O link recebido usa /reset-password?token=…, e a API valida confirmação e hash antes de consumir o token junto com a troca de senha. JWT usa cookie no Vue e header Bearer para a API. A renovação usa o token vigente e troca seu identificador em transação. Logout e troca de senha invalidam as credenciais antigas.
+
+As consultas de contatos, perfil e mídias usam Dapper nos dois bancos. As escritas mantêm EF Core e seus índices. AutoMapper mapeia resultados do CRUD e FluentValidation valida os contratos. O Swagger registra Bearer para operações protegidas. A outbox e o Worker RabbitMQ estão no Compose com Mailpit. A produção pode usar Brevo direto até receber infraestrutura própria para a fila.

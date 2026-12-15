@@ -26,8 +26,8 @@
 - [x] T32 · Mover o cadastro por frase para o chat, preencher o formulário e salvar só após confirmação. Remover o campo de frase do CRUD.
 - [x] T33 · Aceitar perguntas com telefone ou e-mail e encaminhar buscas do chat à lista da conta. A Groq recebe apenas termos reconhecidos na base e trechos de suporte.
 - [x] T34 · Atualizar o roteiro Compose para a bolha e verificar as fontes, o preenchimento e a persistência.
-- [ ] T35 · Adequar reset ao link /reset-password?token=…, token de 32 bytes com 15 minutos, confirmação via FluentValidation e consumo atômico. Verificar resposta uniforme e revogação.
-- [ ] T36 · Aplicar CQRS com EF Core e Dapper nos dois bancos, AutoMapper e FluentValidation nos contratos.
-- [ ] T37 · Integrar JWT com Identity, proteção e isolamento por usuário. Documentar payloads, erros e Bearer no Swagger.
-- [ ] T38 · Enfileirar registro e recuperação via RabbitMQ com outbox, Worker, retentativas e fila de falhas. Manter MailKit/Mailpit local e Brevo HTTPS no Railway.
-- [ ] T39 · Orquestrar aplicação, Worker, banco e RabbitMQ no Compose, sem chaves na demonstração. Cobrir fluxos com xUnit, Moq/FluentAssertions, Vitest e teste integrado.
+- [x] T35 · Adequar reset ao link /reset-password?token=…, token de 32 bytes com 15 minutos, confirmação via FluentValidation e consumo atômico. Verificar resposta uniforme e revogação.
+- [x] T36 · Aplicar CQRS com EF Core e Dapper nos dois bancos, AutoMapper e FluentValidation nos contratos.
+- [x] T37 · Integrar JWT com Identity, proteção e isolamento por usuário. Documentar payloads, erros e Bearer no Swagger.
+- [x] T38 · Enfileirar registro e recuperação via RabbitMQ com outbox, Worker, retentativas e fila de falhas. Manter MailKit/Mailpit local e Brevo HTTPS no Railway.
+- [x] T39 · Orquestrar aplicação, Worker, banco e RabbitMQ no Compose, sem chaves na demonstração. Cobrir fluxos com xUnit, Moq/FluentAssertions, Vitest e teste integrado.

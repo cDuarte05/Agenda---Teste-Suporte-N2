@@ -13,7 +13,7 @@ jobs:
       matrix:
         banco: [sqlite, postgres]
     env:
-      COMPOSE_FILE: ${{ github.workspace }}/compose.yaml${{ matrix.banco == 'postgres' && format(':{0}/compose.postgres.yaml', github.workspace) || '' }}
+      COMPOSE_FILE: ${{ github.workspace }}/docker-compose.yml${{ matrix.banco == 'postgres' && format(':{0}/compose.postgres.yaml', github.workspace) || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

@@ -7,7 +7,15 @@ namespace Agenda.Api.Autenticacao;
 public sealed class EnviadorResend(HttpClient cliente, IOptions<ConfiguracaoDeEmail> configuracao,
     ILogger<EnviadorResend> logger) : IEnviadorDeEmail
 {
-    public async Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento)
+    public Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+        Enviar(destinatario, MensagemDeVerificacao.Assunto,
+            MensagemDeVerificacao.CriarTexto(configuracao.Value.OrigemPublica, token), cancelamento);
+
+    public Task EnviarRecuperacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+        Enviar(destinatario, "Redefinir senha da Agenda telefônica",
+            MensagemDeVerificacao.CriarTextoDeRecuperacao(configuracao.Value.OrigemPublica, token), cancelamento);
+
+    private async Task Enviar(string destinatario, string assunto, string texto, CancellationToken cancelamento)
     {
         var opcoes = configuracao.Value;
         using var pedido = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails")
@@ -16,8 +24,8 @@ public sealed class EnviadorResend(HttpClient cliente, IOptions<ConfiguracaoDeEm
             {
                 from = opcoes.Remetente,
                 to = new[] { destinatario },
-                subject = MensagemDeVerificacao.Assunto,
-                text = MensagemDeVerificacao.CriarTexto(opcoes.OrigemPublica, token)
+                subject = assunto,
+                text = texto
             })
         };
         pedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", opcoes.ChaveResend);

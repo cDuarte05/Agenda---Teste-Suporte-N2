@@ -40,14 +40,14 @@ async function verificarContraste(controle, pseudo = null) {
   assert.ok(contraste >= 4.5, 'Contraste insuficiente: ' + contraste)
 }
 
-async function obterLink(destinatario) {
+async function obterLink(destinatario, padrao = /https?:\/\/[^\s]+#token=[\w-]+/, assunto = 'Verifique seu e-mail') {
   for (let tentativa = 0; tentativa < 20; tentativa++) {
     const resposta = await fetch(caixa + '/api/v1/messages')
     const resultado = await resposta.json()
-    const resumo = resultado.messages?.find(mensagem => mensagem.To.some(contato => contato.Address === destinatario))
+    const resumo = resultado.messages?.find(mensagem => mensagem.Subject.startsWith(assunto) && mensagem.To.some(contato => contato.Address === destinatario))
     if (resumo) {
       const mensagem = await (await fetch(caixa + '/api/v1/message/' + resumo.ID)).json()
-      const link = mensagem.Text.match(/https?:\/\/[^\s]+#token=[\w-]+/)?.[0]
+      const link = mensagem.Text.match(padrao)?.[0]
       assert.ok(link, 'O link precisa estar presente no e-mail enviado por SMTP.')
       return link
     }
@@ -212,7 +212,24 @@ try {
     await pagina.getByLabel('Código de verificação').fill(token)
     await pagina.getByRole('button', { name: 'Verificar e-mail' }).click()
     assert.equal(await pagina.getByLabel('E-mail verificado').inputValue(), segundoEmail)
-    console.log('Compose verificado: SMTP, cadastro, perfil, senha, mídia, DDI e layout.')
+    await pagina.getByLabel('Nome', { exact: true }).fill('Conta de recuperação')
+    await pagina.getByLabel('Senha', { exact: true }).fill(senha)
+    await pagina.getByLabel('Telefone', { exact: true }).fill('11987654321')
+    await pagina.getByRole('button', { name: 'Concluir cadastro' }).click()
+    await pagina.getByText('Conta criada. Entre com sua senha.').waitFor()
+    await pagina.getByText('Esqueci minha senha', { exact: true }).click()
+    await pagina.getByLabel('E-mail da conta', { exact: true }).fill(segundoEmail)
+    await pagina.getByRole('button', { name: 'Enviar instruções', exact: true }).click()
+    const linkReset = await obterLink(segundoEmail, /https?:\/\/[^\s]+\/reset-password\?token=[\w-]+/, 'Redefinir senha')
+    await pagina.goto(linkReset)
+    await pagina.getByLabel('Nova senha', { exact: true }).fill(senhaAtualizada)
+    await pagina.getByLabel('Confirmar nova senha', { exact: true }).fill(senhaAtualizada)
+    await pagina.getByRole('button', { name: 'Salvar nova senha', exact: true }).click()
+    await pagina.getByLabel('E-mail', { exact: true }).fill(segundoEmail)
+    await pagina.getByLabel('Senha', { exact: true }).fill(senhaAtualizada)
+    await pagina.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await pagina.getByRole('button', { name: 'Novo contato', exact: true }).waitFor()
+    console.log('Compose verificado: fila, cadastro, recuperação de senha, perfil, mídia, DDI e layout.')
   }
 } finally {
   await navegador.close()

@@ -14,13 +14,13 @@ Agenda telefônica com **ASP.NET Core (.NET 10)** e **Vue 3 + TypeScript + Prime
 - **Telefone com DDI e Máscara:** Seletor interativo por digitação de código/país ou rolagem (Bottom Sheet no mobile / Popover no desktop), máscara na digitação e na listagem (`+55 (19) 99999-9999`).
 - **Compressão Obrigatória via `<canvas>`:** Avatares otimizados no cliente para até `256×256 px` (`<= 50 KB`) e papéis de parede para até `1280 px` (`<= 150 KB`) em WebP/JPEG.
 - **Widget de Chat Flutuante de Ajuda:** Bolha conversacional componentizada em Vue (`ChatAjudaFlutuante`, `ChatAjudaCabecalho`, `ChatAjudaMensagens`, `ChatAjudaSugestoes`, `ChatAjudaEntrada`) com sugestões contextuais e ações assistidas dentro da agenda.
-- **Recuperação de Senha ("Esqueci minha senha"):** Fluxo local integrado à API. O prazo de 15 minutos e a validação da confirmação no backend estão na próxima etapa do SDD.
+- **Recuperação de Senha ("Esqueci minha senha"):** Token de uso único com 15 minutos e confirmação validada no backend.
 
 ---
 
 ## Executar Localmente
 
-### 1. Via Docker Compose (aplicação completa + Mailpit)
+### 1. Via Docker Compose (agenda, Worker, RabbitMQ e Mailpit)
 
 ```cmd
 docker compose up --build
@@ -46,7 +46,7 @@ npm ci
 npm run dev
 ```
 
-Swagger UI disponível em `http://localhost:8080/swagger` no modo demonstração/desenvolvimento.
+Swagger UI disponível em `http://localhost:8080/swagger` no modo demonstração/desenvolvimento. Use `POST /api/sessao/bearer` para obter o JWT e o botão **Authorize** para testar as rotas privadas. O [guia operacional](docs/publicacao.md#operação-do-jwt-e-da-fila) descreve renovação, diagnóstico e publicação.
 
 ---
 
@@ -57,6 +57,14 @@ Swagger UI disponível em `http://localhost:8080/swagger` no modo demonstração
 3. No chat, escreva `Busque Henrique` e confirme se o registro aparece na lista. O Compose funciona sem a chave Groq.
 
 A frase com dados de contato passa pelo endpoint autenticado de rascunhos da própria agenda. A consulta de suporte envia à Groq apenas termos da base e trechos recuperados, quando a síntese está configurada.
+
+## Testar recuperação e mensageria
+
+1. Na tela de acesso, clique em **Esqueci minha senha**, informe `revisor@example.com` e envie.
+2. Abra o link do Mailpit, defina e confirme a nova senha e entre novamente.
+3. Abra o mesmo link outra vez e confirme a rejeição. Para diagnosticar entrega, consulte `docker compose logs worker rabbitmq`.
+
+O Compose padrão usa SQLite. Para repetir com PostgreSQL, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`. As consultas do CRUD, do perfil e das mídias usam Dapper. As escritas usam EF Core, com FluentValidation nos contratos e AutoMapper para projetar contatos.
 
 ## Testes e Build
 

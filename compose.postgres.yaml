@@ -1,11 +1,13 @@
 services:
   agenda:
-    environment:
+    environment: &postgres
       Banco__Provedor: Postgres
       ConnectionStrings__Agenda: "Host=postgres;Database=agenda;Username=agenda;Password=agenda-local"
     depends_on:
       postgres:
         condition: service_healthy
+  worker:
+    environment: *postgres
   postgres:
     image: postgres:17-alpine
     environment:

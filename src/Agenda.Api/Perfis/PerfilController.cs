@@ -13,7 +13,7 @@ namespace Agenda.Api.Perfis;
 [Authorize, ApiController, Route("api/perfil")]
 [ResponseCache(NoStore = true)]
 public sealed class PerfilController(BancoDaAgenda banco, UserManager<IdentityUser> usuarios,
-    SignInManager<IdentityUser> sessao) : ControllerBase
+    SessaoJwt sessao, ConsultasDePerfil consultas) : ControllerBase
 {
     private string UsuarioId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -23,7 +23,7 @@ public sealed class PerfilController(BancoDaAgenda banco, UserManager<IdentityUs
         var usuario = await usuarios.GetUserAsync(User);
         if (usuario is null) return Unauthorized();
 
-        var perfil = await banco.PerfisDaAgenda.FindAsync([UsuarioId], cancelamento);
+        var perfil = await consultas.Consultar(UsuarioId, cancelamento);
         return Ok(new
         {
             nome = perfil?.Nome ?? usuario.Email?.Split('@')[0],
@@ -75,14 +75,16 @@ public sealed class PerfilController(BancoDaAgenda banco, UserManager<IdentityUs
             return ValidationProblem(ModelState);
         }
 
-        await sessao.RefreshSignInAsync(usuario);
+        await sessao.RevogarAsync(usuarios, User);
+        if (Request.Cookies.ContainsKey(SessaoJwt.Cookie))
+            sessao.EscreverCookie(HttpContext, await sessao.EmitirAsync(usuarios, usuario, HttpContext));
         return NoContent();
     }
 
     [HttpGet("preferencias")]
     public async Task<IActionResult> Preferencias(CancellationToken cancelamento)
     {
-        var perfil = await banco.PerfisDaAgenda.FindAsync([UsuarioId], cancelamento);
+        var perfil = await consultas.Consultar(UsuarioId, cancelamento);
         var imagem = await IdDaMidia("papel", cancelamento);
         var papel = perfil?.PapelDeParede switch
         {
@@ -115,8 +117,7 @@ public sealed class PerfilController(BancoDaAgenda banco, UserManager<IdentityUs
     }
 
     private Task<Guid?> IdDaMidia(string finalidade, CancellationToken cancelamento) =>
-        banco.Midias.Where(m => m.UsuarioId == UsuarioId && m.Finalidade == finalidade)
-            .Select(m => (Guid?)m.Id).SingleOrDefaultAsync(cancelamento);
+        consultas.IdDaMidia(UsuarioId, finalidade, cancelamento);
 
     private async Task<PerfilDaAgenda> ObterOuCriarPerfil(IdentityUser usuario, CancellationToken cancelamento)
     {

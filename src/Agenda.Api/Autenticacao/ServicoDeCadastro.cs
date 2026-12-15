@@ -11,7 +11,7 @@ namespace Agenda.Api.Autenticacao;
 public sealed record VerificacaoDeCadastro(string Email, string Autorizacao, DateTime ExpiraEm);
 
 public sealed class ServicoDeCadastro(BancoDaAgenda banco, UserManager<IdentityUser> usuarios,
-    IEnviadorDeEmail enviador, TimeProvider relogio)
+    EntregaTransacional entrega, TimeProvider relogio)
 {
     public async Task<bool> SolicitarAsync(string email, CancellationToken cancelamento)
     {
@@ -34,12 +34,17 @@ public sealed class ServicoDeCadastro(BancoDaAgenda banco, UserManager<IdentityU
         };
         banco.RegistrosPendentes.Add(registro);
         await banco.SaveChangesAsync(cancelamento);
+        var jaCadastrado = await usuarios.FindByEmailAsync(email) is not null;
+        if (!jaCadastrado && entrega.UsaFila)
+        {
+            entrega.Enfileirar(email, token, "cadastro", registro.ExpiraEm, registro.Id);
+            await banco.SaveChangesAsync(cancelamento);
+        }
+
         await transacao.CommitAsync(cancelamento);
+        if (jaCadastrado || entrega.UsaFila) return true;
 
-        if (await usuarios.FindByEmailAsync(email) is not null)
-            return true;
-
-        await enviador.EnviarVerificacaoAsync(email, token, cancelamento);
+        await entrega.Enviar(email, token, "cadastro", cancelamento);
         registro.Enviado = true;
         registro.ExpiraEm = relogio.GetUtcNow().UtcDateTime.AddMinutes(30);
         await banco.SaveChangesAsync(cancelamento);

@@ -23,6 +23,37 @@ namespace Agenda.Api.Infraestrutura.MigracoesPostgres
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Agenda.Api.Autenticacao.EmailPendente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Conteudo")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ExpiraEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ProximaTentativa")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Publicado")
+                        .HasColumnType("boolean");
+
+                    b.Property<long?>("RegistroId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Tentativas")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Publicado", "ProximaTentativa");
+
+                    b.ToTable("EmailsPendentes", "agenda");
+                });
+
             modelBuilder.Entity("Agenda.Api.Autenticacao.PerfilDaAgenda", b =>
                 {
                     b.Property<string>("UsuarioId")
@@ -47,6 +78,32 @@ namespace Agenda.Api.Infraestrutura.MigracoesPostgres
                     b.HasKey("UsuarioId");
 
                     b.ToTable("PerfisDaAgenda", "agenda");
+                });
+
+            modelBuilder.Entity("Agenda.Api.Autenticacao.RecuperacaoPendente", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Carimbo")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Consumido")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("ExpiraEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Hash");
+
+                    b.HasIndex("UsuarioId", "ExpiraEm");
+
+                    b.ToTable("Recuperacoes", "agenda");
                 });
 
             modelBuilder.Entity("Agenda.Api.Autenticacao.RegistroPendente", b =>

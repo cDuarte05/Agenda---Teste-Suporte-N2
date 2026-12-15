@@ -61,6 +61,56 @@ public sealed class FluxoDeCadastro
         Assert.Equal(HttpStatusCode.TooManyRequests, (await Enviar(cliente, "solicitacoes", pedido)).StatusCode);
     }
 
+    [Fact]
+    public async Task RecuperacaoExigeConfirmacaoExpiraERevogaJwt()
+    {
+        using var ambiente = new AmbienteDeCadastro();
+        using var cliente = ambiente.CreateClient();
+        await Enviar(cliente, "../sessao/entrar", new { email = "analista@example.com", senha = "Agenda-N2!2026" });
+        Assert.Equal(HttpStatusCode.OK, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        using var navegador = ambiente.CreateClient();
+        var conhecido = await Enviar(navegador, "../recuperacao-senha/solicitacoes", new { email = "analista@example.com" });
+        var desconhecido = await Enviar(navegador, "../recuperacao-senha/solicitacoes", new { email = "ausente@example.com" });
+        Assert.Equal(HttpStatusCode.Accepted, conhecido.StatusCode);
+        Assert.Equal(await conhecido.Content.ReadAsStringAsync(), await desconhecido.Content.ReadAsStringAsync());
+        var token = Assert.Single(ambiente.Email.Tokens);
+        Assert.Equal(43, token.Length);
+        Assert.Equal(HttpStatusCode.OK, (await Enviar(navegador, "../recuperacao-senha/validacoes", new { token })).StatusCode);
+        const string senha = "Recuperada!2026";
+        Assert.Equal(HttpStatusCode.BadRequest, (await Enviar(navegador, "../recuperacao-senha/redefinicoes",
+            new { token, novaSenha = senha, confirmarSenha = "Divergente!" })).StatusCode);
+        ambiente.Relogio.Agora = ambiente.Relogio.Agora.AddMinutes(15);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Enviar(navegador, "../recuperacao-senha/validacoes", new { token })).StatusCode);
+        await Enviar(navegador, "../recuperacao-senha/solicitacoes", new { email = "analista@example.com" });
+        var pedido = new { token = ambiente.Email.Tokens.Last(), novaSenha = senha, confirmarSenha = senha };
+        Assert.Equal(HttpStatusCode.NoContent, (await Enviar(navegador, "../recuperacao-senha/redefinicoes", pedido)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Enviar(navegador, "../recuperacao-senha/redefinicoes", pedido)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Enviar(navegador, "../sessao/entrar",
+            new { email = "analista@example.com", senha })).StatusCode);
+    }
+
+    [Fact]
+    public async Task BearerAutorizaApenasTokenValidoERevogaNoLogout()
+    {
+        using var ambiente = new AmbienteDeCadastro();
+        using var cliente = ambiente.CreateClient();
+        var resposta = await Enviar(cliente, "../sessao/bearer", new { email = "analista@example.com", senha = "Agenda-N2!2026" });
+        var token = (await resposta.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
+        cliente.DefaultRequestHeaders.Authorization = new("Bearer", token + "adulterado");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        cliente.DefaultRequestHeaders.Authorization = new("Bearer", token);
+        Assert.Equal(HttpStatusCode.OK, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        var renovacao = await cliente.PostAsync("/api/sessao/renovar", null);
+        Assert.Equal(HttpStatusCode.OK, renovacao.StatusCode);
+        var renovado = (await renovacao.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        cliente.DefaultRequestHeaders.Authorization = new("Bearer", renovado);
+        Assert.Equal(HttpStatusCode.OK, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await cliente.PostAsync("/api/sessao/sair", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cliente.GetAsync("/api/contatos")).StatusCode);
+    }
+
     private static async Task<HttpResponseMessage> Enviar(HttpClient cliente, string rota, object dados)
     {
         var token = await cliente.GetFromJsonAsync<JsonElement>("/api/sessao/token");
@@ -102,6 +152,9 @@ public sealed class FluxoDeCadastro
     {
         public List<string> Tokens { get; } = [];
         public bool Indisponivel { get; set; }
+
+        public Task EnviarRecuperacaoAsync(string destinatario, string token, CancellationToken cancelamento) =>
+            EnviarVerificacaoAsync(destinatario, token, cancelamento);
 
         public Task EnviarVerificacaoAsync(string destinatario, string token, CancellationToken cancelamento)
         {

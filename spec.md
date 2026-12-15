@@ -57,7 +57,8 @@
 
 ## 8. Entrega Real de E-mail Transacional (Localhost e Produção Pública)
 - **Requisito de Negócio:** Qualquer usuário que acessar a aplicação publicada deve conseguir cadastrar seu próprio e-mail e receber o link de verificação diretamente em sua caixa de entrada real, sem depender de configurações locais do cliente.
-- **Implementação Open-Source:** Utilizar biblioteca open-source padrão da stack (**Nodemailer** em Node.js ou **MailKit** em .NET) configurada via variáveis de ambiente do servidor (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `APP_BASE_URL`), compatível com provedores SMTP transacionais (como Brevo, Resend ou Mailjet) tanto no `localhost` quanto em produção.
+- **Produção no Railway:** Enviar links pela API transacional do Brevo via HTTPS. Configurar no servidor `EMAIL_TRANSPORTE=brevo`, `BREVO_API_KEY`, `BREVO_FROM` com remetente verificado e `APP_BASE_URL` com a origem pública HTTPS.
+- **Desenvolvimento e testes locais:** Usar MailKit via SMTP com Mailpit no Docker Compose. Para um SMTP real em ambiente compatível, configurar `EMAIL_TRANSPORTE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURITY` e `APP_BASE_URL`.
 
 ## 9. Máscara na Exibição de Contatos
 
@@ -67,7 +68,7 @@
 ## 10. Critérios de Aceitação
 - [ ] Título "Agenda telefônica" aplicado em toda a aplicação.
 - [ ] Layout validado em `375px` sem rolagem horizontal.
-- [ ] Envio real do link de registro via SMTP open-source funcionando para qualquer e-mail externo.
+- [ ] Envio real do link de registro pela API HTTPS do Brevo no Railway, validado em uma caixa externa. Envio SMTP com MailKit e Mailpit validado no Docker Compose.
 - [ ] Validação do link/token liberando o preenchimento completo do cadastro.
 - [ ] Seletor de DDI permitindo digitar o código ou rolar a lista, com máscara aplicada tanto no input quanto nos contatos já cadastrados.
 - [ ] Logout seguido de novo login carregando todos os contatos e preferências salvos daquela conta.

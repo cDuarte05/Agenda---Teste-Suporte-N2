@@ -54,8 +54,19 @@ function fechar() {
 
 function escolher(pais: CountryCode) {
   emitir('selecionar', pais)
+  fecharPainel()
+}
+
+function fecharPainel() {
   if (movel.value) aberto.value = false
   else popover.value?.hide()
+}
+
+function tratarTecla(evento: KeyboardEvent) {
+  if (evento.key !== 'Escape' || evento.isComposing) return
+  evento.preventDefault()
+  evento.stopPropagation()
+  fecharPainel()
 }
 
 function focarBusca() {
@@ -71,7 +82,7 @@ function focarBusca() {
   </Button>
   <component :is="movel ? Dialog : Popover" :ref="el => { if (!movel) popover = el as typeof popover }"
     v-bind="movel ? { visible: aberto, modal: true, position: 'bottom', header: 'País e DDI', class: 'painel-ddi-movel' }
-      : { 'aria-label': 'País e DDI' }"
+      : { 'aria-label': 'País e DDI' }" :pt="{ root: { onKeydown: tratarTecla } }"
     @update:visible="(valor: boolean) => { aberto = valor }" @show="focarBusca" @hide="fechar">
     <div ref="painel" class="painel-ddi">
       <InputText v-model="busca" type="search" placeholder="País ou DDI" aria-label="Buscar país ou DDI" />

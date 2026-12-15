@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
+import type { DadosContato } from '../../services/api'
 import type { AcaoAssistidaChat } from './ChatAjudaMensagens.vue'
 import type { ContextoTela } from './ChatAjudaSugestoes.vue'
 
@@ -12,9 +13,17 @@ defineProps<{
 
 const emitir = defineEmits<{
   acao: [AcaoAssistidaChat['id']]
+  rascunho: [DadosContato]
+  buscar: [string]
 }>()
 
 const aberto = ref(false)
+const bolha = ref<HTMLButtonElement | null>(null)
+
+function fechar() {
+  aberto.value = false
+  bolha.value?.focus()
+}
 </script>
 
 <template>
@@ -24,13 +33,16 @@ const aberto = ref(false)
         v-if="aberto"
         :conectado="conectado"
         :contexto="contexto"
-        @fechar="aberto = false"
+        @fechar="fechar"
         @acao="id => { emitir('acao', id); aberto = false }"
+        @rascunho="dados => { emitir('rascunho', dados); aberto = false }"
+        @buscar="termo => { emitir('buscar', termo); aberto = false }"
       />
     </Transition>
 
     <button
       type="button"
+      ref="bolha"
       class="chat-bolha"
       :aria-expanded="aberto"
       :aria-label="aberto ? 'Fechar chat de ajuda' : 'Abrir chat de ajuda'"

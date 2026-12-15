@@ -1,6 +1,6 @@
 # Tarefas SDD · Agenda telefônica
 
-## Fase Atual — Refatoração Front-end (Vue) & UI/UX (Concluída)
+## Histórico da refatoração visual da tag
 
 | ID | Depende de | Tarefa | Estado | Verificação |
 |---|---|---|---|---|
@@ -20,3 +20,14 @@
 - [x] **T01–T14 (Fases 1 e 2 — Base, Cadastro por E-mail, Seletor DDI e Máscara):** Título "Agenda telefônica", tokens com hash e expiração de 30 min, `CampoTelefone.vue`, `SeletorDdi.vue`, layout `360px`/`375px`/`430px` sem scroll horizontal, 19 testes backend e 4 frontend (`5bd70cb`–`e6e8a7d`).
 - [x] **T15–T23 (Fase 3 — Meu Perfil, Mídias, MailKit e Brevo/Resend):** Adaptadores MailKit SMTP, Resend e Brevo HTTPS; aba Meu Perfil; compressão Canvas; papéis de parede; isolamento por usuário; máscara na listagem (`cc3bd80`–`98441ca`).
 - [x] **T-INFRA & T-IA (Fase 4 — PostgreSQL/Supabase, Ajuda N2 e Cadastro por Frase):** Suporte PostgreSQL/Supabase (`6bcb61c`–`5626675`), `AjudaController` com KB Markdown + Groq opcional (`fc4e042`–`44db59d`) e `Location` pública HTTPS (`b99f016`–`9a14d2f`), totalizando 35 testes backend aprovados.
+
+## Continuação da revisão SDD
+
+- [x] T32 · Mover o cadastro por frase para o chat, preencher o formulário e salvar só após confirmação. Remover o campo de frase do CRUD.
+- [x] T33 · Aceitar perguntas com telefone ou e-mail e encaminhar buscas do chat à lista da conta. A Groq recebe apenas termos reconhecidos na base e trechos de suporte.
+- [x] T34 · Atualizar o roteiro Compose para a bolha e verificar as fontes, o preenchimento e a persistência.
+- [ ] T35 · Adequar reset ao link /reset-password?token=…, token de 32 bytes com 15 minutos, confirmação via FluentValidation e consumo atômico. Verificar resposta uniforme e revogação.
+- [ ] T36 · Aplicar CQRS com EF Core e Dapper nos dois bancos, AutoMapper e FluentValidation nos contratos.
+- [ ] T37 · Integrar JWT com Identity, proteção e isolamento por usuário. Documentar payloads, erros e Bearer no Swagger.
+- [ ] T38 · Enfileirar registro e recuperação via RabbitMQ com outbox, Worker, retentativas e fila de falhas. Manter MailKit/Mailpit local e Brevo HTTPS no Railway.
+- [ ] T39 · Orquestrar aplicação, Worker, banco e RabbitMQ no Compose, sem chaves na demonstração. Cobrir fluxos com xUnit, Moq/FluentAssertions, Vitest e teste integrado.

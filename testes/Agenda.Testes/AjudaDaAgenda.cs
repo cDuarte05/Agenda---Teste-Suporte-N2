@@ -33,6 +33,9 @@ public sealed class AjudaDaAgenda
             chamadas++;
             Assert.Equal("Bearer", pedido.Headers.Authorization?.Scheme);
             Assert.DoesNotContain("Zeltrano", await pedido.Content!.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+            var corpo = await pedido.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("pessoa@example.com", corpo);
+            Assert.DoesNotContain("11987654321", corpo);
             return new HttpResponseMessage(status)
             {
                 Content = JsonContent.Create(new
@@ -42,7 +45,7 @@ public sealed class AjudaDaAgenda
             };
         });
         var ajuda = CriarAjuda(transporte, habilitada);
-        var resultado = (await ajuda.Consultar(new ConsultaDeAjuda("Meu link de cadastro expirou, Zeltrano"), default)).Value!;
+        var resultado = (await ajuda.Consultar(new ConsultaDeAjuda("Meu link de cadastro expirou, Zeltrano, pessoa@example.com, 11987654321"), default)).Value!;
 
         Assert.Equal(modo, resultado.Modo);
         Assert.Equal(habilitada ? 1 : 0, chamadas);
@@ -51,13 +54,11 @@ public sealed class AjudaDaAgenda
     }
 
     [Fact]
-    public async Task EvitarProvedorEmPerguntasSemFonteOuComDadosPessoais()
+    public async Task EvitarProvedorEmPerguntasSemFonte()
     {
         using var transporte = new TransporteDeTeste(_ => throw new InvalidOperationException("Não deve chamar a Groq."));
         var ajuda = CriarAjuda(transporte, true);
         Assert.Equal("sem-fontes", (await ajuda.Consultar(new ConsultaDeAjuda("Qual é a capital do Canadá?"), default)).Value?.Modo);
-        Assert.IsType<BadRequestObjectResult>((await ajuda.Consultar(
-            new ConsultaDeAjuda("Meu link expirou para pessoa@example.com"), default)).Result);
     }
 
     [Fact]

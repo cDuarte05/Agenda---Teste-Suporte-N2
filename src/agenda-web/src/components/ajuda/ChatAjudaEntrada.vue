@@ -35,7 +35,7 @@ function aoPressionarEnter(evento: KeyboardEvent) {
       rows="1"
       maxlength="300"
       aria-label="Digite sua dúvida sobre a agenda"
-      placeholder="Digite sua dúvida sobre a agenda…"
+      placeholder="Ex.: Como cadastrar um contato com DDI ou trocar o papel de parede?"
       :disabled="ocupado"
       @keydown.enter="aoPressionarEnter"
     />

@@ -1,8 +1,8 @@
 # Plano SDD · Agenda telefônica
 
-## Fase Atual — Refatoração Front-end (Vue) & UI/UX de Alto Nível
+## Histórico da refatoração visual preservada na tag
 
-Esta fase realiza uma refatoração estrutural completa da camada de **Front-end (Vue 3 + TypeScript)** mantendo **100% de compatibilidade com os contratos de API e persistência existentes no backend (`9a14d2f`)**, adicionando apenas um controller pontual autocontido para suportar o fluxo de **"Esqueci a senha"**.
+A fase anterior realizou uma refatoração estrutural completa da camada de **Front-end (Vue 3 + TypeScript)** mantendo **100% de compatibilidade com os contratos de API e persistência existentes no backend (`9a14d2f`)**, adicionando apenas um controller pontual autocontido para suportar o fluxo de **"Esqueci a senha"**.
 
 ### 1. Princípio de Leveza e Remoção de Dependências Pesadas
 
@@ -62,3 +62,9 @@ src/
 - **Fase 2 (Verificação por E-mail & DDI):** `CadastroController`, `RegistroPendente`, `libphonenumber`, `CampoTelefone` e `SeletorDdi` responsivos (`a1499fd`–`e6e8a7d`).
 - **Fase 3 (Meu Perfil, Mídias & SMTP MailKit):** Aba Meu Perfil, compressão Canvas, papéis de parede, troca de senha e adaptadores MailKit/Resend/Brevo (`cc3bd80`–`a47b7f6`).
 - **Fase 4 (PostgreSQL/Supabase & Suporte N2):** Suporte opcional a PostgreSQL/Supabase, `AjudaController` com base Markdown `docs/suporte/kb-*.md`, síntese opcional Groq e `RascunhoDeContatoController` (`6bcb61c`–`9a14d2f`).
+
+## Continuação após a refatoração
+
+A tag ux-refatoracao-validada-local registra a base visual. O cadastro por frase começa na bolha autenticada e passa pelo endpoint de rascunho .NET. A agenda só grava após confirmação no formulário existente. A busca assistida usa o filtro da conta. A ajuda documental preserva as fontes e o modo sem chaves.
+
+Em seguida, alinhar a recuperação a 15 minutos, validação de confirmação e consumo transacional. Separar leituras Dapper parametrizadas por usuário e escritas EF Core, mapear DTOs com AutoMapper e validar contratos com FluentValidation. Manter Identity para senhas e proteger a API com JWT, isolamento e Swagger Bearer. Usar outbox transacional e Worker RabbitMQ com deduplicação, retentativas e fila de falhas para os e-mails. Manter MailKit com Mailpit no Compose e Brevo por HTTPS na publicação. Validar SQLite/PostgreSQL e execução local em um comando antes de publicar na master.

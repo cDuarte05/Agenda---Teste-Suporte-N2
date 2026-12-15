@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import ChatAjudaCabecalho from './ChatAjudaCabecalho.vue'
 import ChatAjudaEntrada from './ChatAjudaEntrada.vue'
 import ChatAjudaMensagens, { type AcaoAssistidaChat, type MensagemChat } from './ChatAjudaMensagens.vue'
 import ChatAjudaSugestoes, { type ContextoTela } from './ChatAjudaSugestoes.vue'
-import { ErroDaApi, solicitar, type ResultadoDeAjuda } from '../../services/api'
+import { ErroDaApi, solicitar, type DadosContato, type ResultadoDeAjuda } from '../../services/api'
 
 const props = defineProps<{
   conectado: boolean
@@ -13,6 +13,8 @@ const props = defineProps<{
 
 const emitir = defineEmits<{
   fechar: []
+  rascunho: [DadosContato]
+  buscar: [string]
   acao: [AcaoAssistidaChat['id']]
 }>()
 
@@ -31,6 +33,8 @@ function mensagemInicial(): MensagemChat {
 const mensagens = ref<MensagemChat[]>([mensagemInicial()])
 const ocupado = ref(false)
 const corpoRef = ref<HTMLElement | null>(null)
+
+onMounted(() => corpoRef.value?.querySelector('textarea')?.focus())
 
 function limpar() {
   mensagens.value = [mensagemInicial()]
@@ -66,7 +70,7 @@ function sugerirAcoes(texto: string): AcaoAssistidaChat[] {
 function respostaLocalRapida(texto: string): string {
   const normal = texto.toLowerCase()
   if (normal.includes('frase')) {
-    return 'Em "Novo contato", abra "Preencher por frase" e escreva nome, e-mail e telefone em linguagem natural (ex.: "Adicione Maria com número (19) 99999-9999 e e-mail maria@example.com"). Os campos serão preenchidos para você revisar antes de salvar.'
+    return 'No chat, escreva nome, e-mail e telefone em linguagem natural (ex.: "Adicione Maria com número (19) 99999-9999 e e-mail maria@example.com"). Os campos serão preenchidos para você revisar antes de salvar.'
   }
   if (normal.includes('ddi') || normal.includes('telefone') || normal.includes('máscara')) {
     return 'Clique no seletor de bandeira (+55) ao lado do telefone para digitar o código DDI ou rolar a lista de países. A máscara é aplicada automaticamente na digitação e na exibição dos contatos.'
@@ -108,8 +112,20 @@ async function enviar(perguntaOriginal: string) {
     return
   }
 
+  const busca = perguntaOriginal.match(/^(?:busque|buscar|procure|procurar|encontre|pesquise|localize)\s+(?:(?:o\s+)?contato\s+)?(.+)$/i)
+  if (busca?.[1]) {
+    emitir('buscar', busca[1].trim().slice(0, 120))
+    return
+  }
+
   ocupado.value = true
   try {
+    if (/^(?:adicione|adicionar|cadastre|cadastrar|crie|criar|registre|registrar)\s+/i.test(perguntaOriginal)) {
+      const rascunho = await solicitar<DadosContato>('/api/contatos/rascunhos', 'POST', { frase: perguntaOriginal })
+      emitir('rascunho', rascunho)
+      return
+    }
+
     const consultaLimpa = sanitizarParaConsulta(perguntaOriginal)
     const retorno = await solicitar<ResultadoDeAjuda>('/api/ajuda/consultas', 'POST', {
       pergunta: consultaLimpa.length >= 3 ? consultaLimpa : 'ajuda agenda contatos',
@@ -128,7 +144,8 @@ async function enviar(perguntaOriginal: string) {
     const textoErro =
       falha instanceof ErroDaApi && falha.status === 429
         ? 'Muitas consultas em sequência. Aguarde alguns instantes e tente novamente.'
-        : respostaLocalRapida(perguntaOriginal)
+        : falha instanceof ErroDaApi && falha.status === 400 ? falha.message
+          : respostaLocalRapida(perguntaOriginal)
     mensagens.value.push({
       id: `a-${Date.now()}`,
       autor: 'assistente',
@@ -152,7 +169,7 @@ watch(
 </script>
 
 <template>
-  <section ref="corpoRef" class="chat-painel painel" role="dialog" aria-label="Chat de ajuda da agenda">
+  <section ref="corpoRef" class="chat-painel painel" role="dialog" aria-label="Chat de ajuda da agenda" @keydown.esc.stop="emitir('fechar')">
     <ChatAjudaCabecalho :tem-mensagens="mensagens.length > 1" @limpar="limpar" @fechar="emitir('fechar')" />
     <ChatAjudaMensagens
       :mensagens="mensagens"

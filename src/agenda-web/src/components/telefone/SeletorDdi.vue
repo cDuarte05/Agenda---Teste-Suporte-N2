@@ -128,7 +128,7 @@ function focarBusca() {
       <div class="ordem-ddi">
         <label for="ordem-ddi-movel">Ordenar por</label>
         <Select
-          input-id="ordem-ddi-movel"
+          input-id="ordem-ddi-movel" aria-label="Ordenar por"
           v-model="ordem"
           :options="opcoesOrdem"
           option-label="label"
@@ -162,7 +162,7 @@ function focarBusca() {
       <div class="ordem-ddi">
         <label for="ordem-ddi-desk">Ordenar por</label>
         <Select
-          input-id="ordem-ddi-desk"
+          input-id="ordem-ddi-desk" aria-label="Ordenar por"
           v-model="ordem"
           :options="opcoesOrdem"
           option-label="label"

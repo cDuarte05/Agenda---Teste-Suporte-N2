@@ -139,7 +139,7 @@ const emitir = defineEmits<{
 }
 
 .fonte-item summary {
-  min-height: 36px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   font-weight: 600;

@@ -77,13 +77,12 @@
 
 - Na agenda autenticada, permitir consulta à base Markdown por sintomas ou código de erro, exibindo os trechos usados como fontes.
 - Usar cliente HTTP em .NET para sintetizar respostas pela Groq quando configurada, validando IDs de fonte no backend e preservando busca local como fallback.
-- Em **Novo contato**, extrair nome, e-mail e telefone de uma frase na API .NET para revisão antes de salvar.
+- Pela bolha de Ajuda, extrair nome, e-mail e telefone de uma frase na API .NET e abrir o formulário preenchido para revisão. O CRUD mantém os campos individuais. Uma busca por frase encaminha o termo para a lista da conta autenticada.
+- Preservar a bolha modular, as sugestões internas, as fontes expansíveis e a acessibilidade. Validar tamanho e renderizar como texto. A Groq recebe apenas termos da base e trechos de suporte.
 
----
+### Histórico da refatoração visual
 
-## 12. Refatoração Estrutural de Front-end (Vue) & UI/UX (Preservando o Backend)
-
-- **Preservação Integral do Backend:** Manter intactos todos os controllers, serviços, banco de dados, migrations e contratos de API existentes (`9a14d2f`), adicionando apenas um controller pontual e autocontido para o fluxo de **"Esqueci a senha"**.
+- **Base preservada:** A tag `ux-refatoracao-validada-local` identifica a refatoração visual publicada na branch de revisão.
 - **Leveza e Performance Máxima:**
   - Utilizar **PrimeVue 4 (`primevue`)** + **`@primeuix/themes` (Aura)** com imports individuais por componente (tree-shaking), tema customizado (`definePreset`) e CSS modular leve com transições apenas em `transform` e `opacity`.
   - Compressão obrigatória no cliente (`<canvas>`): avatares até `256x256px` (`<= 50 KB`) e papéis de parede até `1280px` (`<= 150 KB`).
@@ -96,12 +95,17 @@
   - Bolha flutuante discreta e acessível abrindo painel modular em Vue (`ChatAjudaFlutuante`, `ChatAjudaCabecalho`, `ChatAjudaMensagens`, `ChatAjudaSugestoes`, `ChatAjudaEntrada`).
   - Remoção completa da mensagem bloqueante antiga (`"Descreva o problema sem endereços, telefones ou credenciais."`) e do exemplo sem contexto (`"Ex. Meu link de cadastro expirou"`), oferecendo sugestões rápidas reais da agenda e fluxo assistido.
 
-## 13. Critérios de Aceitação da Refatoração Front-end
+## 12. Recuperação de Senha ("Esqueci a senha")
 
-- [x] Backend original e 35 testes existentes preservados integralmente (adição apenas do endpoint pontual `RecuperacaoDeSenhaController.cs`).
-- [x] Frontend com **PrimeVue 4 + Aura customizado**, tree-shaking por componente (`173.41 kB` gzip principal + chunks lazy), Mobile-First (`360px`–`430px`, alvos `>= 44px`, zero scroll horizontal, `inputMode="tel"`), busca com debounce (`250ms`) e lazy loading (`defineAsyncComponent`).
-- [x] Coerência absoluta no tema escuro em todos os controles (`<select>`, `<option>`, `<input>`, `<textarea>`, modais, bottom sheets, scrollbars) e camada de contraste legível (`backdrop-filter: blur(8px)`) sobre papéis de parede.
-- [x] Seletor de DDI (digitação e rolagem) + máscara em tempo real e na listagem de contatos (`+55 (19) 99999-9999`).
-- [x] Aba "Meu Perfil" e compressão `<canvas>` (`<= 256px / 50 KB` e `<= 1280px / 150 KB`) funcionais.
-- [x] Fluxo completo de "Esqueci a senha" (`RecuperarSenha.vue`) e widget de chat flutuante componentizado em Vue sem mensagens bloqueantes antigas.
-- [x] Testes automatizados de frontend (20 testes Vitest aprovados) cobrindo máscara/DDI, contatos, tema, recuperação e chat, além de documentação completa (`README.md`, `docs/ARCHITECTURE.md`, `docs/UX-DESIGN.md`).
+1. Adicionar **Esqueci minha senha** no login.
+2. Responder de forma uniforme à solicitação por e-mail, independentemente de a conta existir. Para conta elegível, gerar com `RandomNumberGenerator` um token opaco de 32 bytes, de uso único e válido por 15 minutos, e enfileirar o envio do link `${APP_BASE_URL}/reset-password?token=<TOKEN>`.
+3. Ao abrir o link, validar o token antes de liberar **Nova senha** e **Confirmar nova senha**. Usar FluentValidation para conferir os campos. Consumir o token na mesma transação em que a senha é redefinida. Links inválidos, expirados ou usados devem orientar a solicitar outro.
+
+## 13. Requisitos de Arquitetura, Engenharia e Diferenciais Técnicos
+
+- **Backend .NET.** Usar Controllers, Services, Repositories, Interfaces e DI nativa. Aplicar CQRS com EF Core nos Commands e Dapper nas Queries. Centralizar regras no domínio/aplicação, validar Commands e DTOs com FluentValidation e usar AutoMapper para mapeamento de objetos.
+- **Segurança e documentação.** Autenticar com JWT, usar o hash de senhas do Identity e proteger operações privadas com isolamento por `userId`. Documentar rotas, payloads, respostas e autenticação `Authorization: Bearer <token>` em Swagger/OpenAPI.
+- **Mensageria.** Enfileirar os e-mails de verificação e recuperação com RabbitMQ e processá-los em um Worker/Consumer com retentativas e tratamento de falhas. Enviar por MailKit/SMTP em ambientes compatíveis, com Mailpit no Compose, e pelo adaptador Brevo HTTPS no Railway, conforme a seção 8.
+- **Frontend Vue.** Manter componentes separados para widget de ajuda, DDI e máscara, contatos, Meu Perfil, papel de parede e fluxos de autenticação.
+- **Testes.** Usar xUnit com Moq e FluentAssertions para cobrir regras, handlers, validadores, serviços e isolamento. Usar Vitest e Vue Test Utils para máscara/DDI, formulários e widget de ajuda.
+- **Containers.** Manter build multi-stage em Dockerfile e orquestrar API, frontend, banco e RabbitMQ no `docker-compose.yml`, incluindo Worker e caixa de e-mail de teste. A demonstração em Compose deve funcionar sem chaves de SaaS.

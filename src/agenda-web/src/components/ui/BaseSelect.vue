@@ -22,6 +22,7 @@ const emitir = defineEmits<{ 'update:modelValue': [string] }>()
     <label :for="id">{{ label }}</label>
     <Select
       :input-id="id"
+      :aria-label="label"
       :model-value="modelValue"
       :options="options"
       option-label="label"

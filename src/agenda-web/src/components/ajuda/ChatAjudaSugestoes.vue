@@ -63,7 +63,7 @@ const sugestoesPorContexto: Record<ContextoTela, string[]> = {
 }
 
 .chip-sugestao {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   border: 1px solid var(--border-control);

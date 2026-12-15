@@ -69,6 +69,36 @@ describe('widget de chat flutuante de ajuda (PrimeVue)', () => {
     }
   })
 
+  it('envia o cadastro por frase somente à API de rascunhos e abre a revisão', async () => {
+    const dados = { nome: 'Henrique', email: 'henrique@example.com', telefone: '11987654321' }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ token: 'csrf-1' }))
+      .mockResolvedValueOnce(Response.json(dados))
+    try {
+      const painel = mount(ChatAjudaPainel, {
+        ...opcoesPrimeVue,
+        props: { conectado: true, contexto: 'contatos' },
+      })
+      await painel.get('textarea').setValue('Adicione Henrique com telefone 11987654321 e e-mail henrique@example.com')
+      await painel.get('form.chat-entrada').trigger('submit')
+      await flushPromises()
+      expect(fetchSpy.mock.calls.map(([rota]) => rota)).toEqual(['/api/sessao/token', '/api/contatos/rascunhos'])
+      expect(painel.emitted('rascunho')).toEqual([[dados]])
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('encaminha a busca para a lista autenticada', async () => {
+    const painel = mount(ChatAjudaPainel, {
+      ...opcoesPrimeVue,
+      props: { conectado: true, contexto: 'contatos' },
+    })
+    await painel.get('textarea').setValue('Busque contato henrique@example.com')
+    await painel.get('form.chat-entrada').trigger('submit')
+    expect(painel.emitted('buscar')).toEqual([['henrique@example.com']])
+  })
+
   it('emite ação assistida a partir das sugestões em contexto de acesso', async () => {
     const painel = mount(ChatAjudaPainel, {
       ...opcoesPrimeVue,

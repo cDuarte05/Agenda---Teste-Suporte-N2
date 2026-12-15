@@ -14,7 +14,7 @@ import BaseButton from './components/ui/BaseButton.vue'
 import BaseModal from './components/ui/BaseModal.vue'
 import { useContatos } from './composables/useContatos'
 import { useTema } from './composables/useTema'
-import { solicitar } from './services/api'
+import { solicitar, type Contato, type DadosContato } from './services/api'
 import { urlDaMidia } from './utils/imagens'
 
 const FormularioDeContato = defineAsyncComponent(
@@ -77,12 +77,32 @@ const {
   carregar: carregarLista,
   aplicarBuscaImediata,
   limparBusca,
-  abrirFormulario,
+  abrirFormulario: abrirFormularioBase,
   confirmarExclusao,
   salvar,
   excluir,
   limparEstadoContatos,
 } = useContatos(limparSessao)
+
+const rascunhoChat = ref<DadosContato | null>(null)
+
+function abrirFormulario(contato: Contato | null, rascunho: DadosContato | null = null) {
+  rascunhoChat.value = rascunho
+  abrirFormularioBase(contato)
+}
+
+function revisarRascunho(dados: DadosContato) {
+  if (estado.value !== 'agenda') return
+  aba.value = 'contatos'
+  abrirFormulario(null, dados)
+}
+
+function buscarPeloChat(termo: string) {
+  if (estado.value !== 'agenda') return
+  aba.value = 'contatos'
+  busca.value = termo
+  aplicarBuscaImediata()
+}
 
 async function carregarPreferencias() {
   const geracao = geracaoSessao
@@ -116,6 +136,7 @@ async function sair() {
 
 function limparSessao() {
   geracaoSessao++
+  rascunhoChat.value = null
   limparEstadoContatos()
   limparPreferencias()
   aba.value = 'contatos'
@@ -279,7 +300,8 @@ onMounted(() => {
           <p v-if="diagnostico" class="campo-dica">Código de suporte · {{ diagnostico }}</p>
           <FormularioDeContato
             v-if="formulario"
-            :inicial="selecionado"
+            :inicial="selecionado ?? rascunhoChat"
+            :veio-do-chat="!!rascunhoChat && !selecionado"
             :erros="erros"
             :salvando="ocupado"
             @salvar="salvar"
@@ -303,6 +325,8 @@ onMounted(() => {
       :conectado="estado === 'agenda'"
       :contexto="contextoChat"
       @acao="executarAcaoChat"
+      @rascunho="revisarRascunho"
+      @buscar="buscarPeloChat"
     />
   </div>
 </template>

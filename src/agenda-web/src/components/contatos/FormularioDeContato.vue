@@ -5,12 +5,12 @@ import BaseButton from '../ui/BaseButton.vue'
 import BaseInput from '../ui/BaseInput.vue'
 import SeletorDeImagem from '../perfil/SeletorDeImagem.vue'
 import CampoTelefone from '../telefone/CampoTelefone.vue'
-import EntradaDeContatoPorFrase from './EntradaDeContatoPorFrase.vue'
 import type { Contato, DadosContato } from '../../services/api'
 import { deTelefone, telefoneCanonico } from '../../utils/telefone'
 
 const props = defineProps<{
   inicial: (DadosContato & Partial<Pick<Contato, 'avatarId'>>) | null
+  veioDoChat?: boolean
   erros: Record<string, string[]>
   salvando: boolean
 }>()
@@ -22,19 +22,11 @@ const emitir = defineEmits<{
 }>()
 
 const dados = reactive<DadosContato>({ nome: '', email: '', telefone: '', ...props.inicial })
-const telefone = ref(deTelefone(dados.telefone, dados.paisTelefone))
-const revisao = ref(false)
+const pais = dados.paisTelefone ?? (props.veioDoChat
+  ? parsePhoneNumberFromString(dados.telefone, 'BR')?.country ?? 'BR'
+  : 'BR')
+const telefone = ref(deTelefone(dados.telefone, pais))
 const preparandoFoto = ref(false)
-
-function preencher(rascunho: DadosContato) {
-  if (rascunho.nome) dados.nome = rascunho.nome
-  if (rascunho.email) dados.email = rascunho.email
-  if (rascunho.telefone) {
-    const pais = parsePhoneNumberFromString(rascunho.telefone, 'BR')?.country ?? 'BR'
-    telefone.value = deTelefone(rascunho.telefone, pais)
-  }
-  revisao.value = true
-}
 
 const campos = [
   { nome: 'nome', rotulo: 'Nome', tipo: 'text', maximo: 120, exemplo: 'Ex. Ana Lima' },
@@ -54,8 +46,7 @@ const campos = [
         })
     "
   >
-    <EntradaDeContatoPorFrase v-if="!inicial" :desabilitada="salvando" @preencher="preencher" />
-    <p v-if="revisao" role="status" class="retorno">Revise os campos antes de salvar.</p>
+    <p v-if="veioDoChat" role="status" class="retorno">Revise os campos antes de salvar.</p>
     <BaseInput
       v-for="campo in campos"
       :id="campo.nome"

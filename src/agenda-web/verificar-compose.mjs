@@ -49,7 +49,7 @@ try {
     await pagina.getByText('Contato verificado', { exact: true }).waitFor()
     const avatar = await pagina.locator('.iniciais img').getAttribute('src')
     assert.ok(avatar?.startsWith('/api/midias/'))
-    assert.equal((await pagina.request.get(avatar)).status(), 200)
+    assert.equal((await pagina.request.get(new URL(avatar, endereco).href)).status(), 200)
     console.log('Após o reinício: contatos, avatar, tema, fundo e nova senha preservados.')
   } else {
     await pagina.goto(endereco)

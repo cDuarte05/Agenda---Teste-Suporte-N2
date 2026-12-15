@@ -8,6 +8,12 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        banco: [sqlite, postgres]
+    env:
+      COMPOSE_FILE: ${{ matrix.banco == 'postgres' && 'compose.yaml:compose.postgres.yaml' || 'compose.yaml' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -32,7 +38,7 @@ jobs:
       - name: Verificar cadastro e agenda no navegador
         working-directory: src/agenda-web
         env:
-          EMAIL_DE_VERIFICACAO: compose-${{ github.run_id }}-${{ github.run_attempt }}@example.com
+          EMAIL_DE_VERIFICACAO: compose-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.banco }}@example.com
         run: |
           npx playwright-core install --with-deps chromium
           node verificar-compose.mjs

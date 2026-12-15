@@ -1,5 +1,6 @@
 using Agenda.Api.Infraestrutura;
 using Microsoft.Data.Sqlite;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 
 namespace Agenda.Api.Contatos;
@@ -26,13 +27,20 @@ public sealed class RepositorioDeContatos(BancoDaAgenda banco) : IRepositorioDeC
         {
             await banco.SaveChangesAsync(cancelamento);
         }
-        catch (DbUpdateException erro) when (erro.InnerException is SqliteException
-            { SqliteExtendedErrorCode: 2067 } sqlite &&
-            sqlite.Message.Contains("Contatos.ProprietarioId, Contatos.Email", StringComparison.Ordinal))
+        catch (DbUpdateException erro) when (EmailDuplicado(erro))
         {
             throw new EmailJaCadastradoException(erro);
         }
     }
+
+    private static bool EmailDuplicado(DbUpdateException erro) => erro.InnerException switch
+    {
+        SqliteException { SqliteExtendedErrorCode: 2067 } sqlite =>
+            sqlite.Message.Contains("Contatos.ProprietarioId, Contatos.Email", StringComparison.Ordinal),
+        PostgresException { SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_Contatos_ProprietarioId_Email" } => true,
+        _ => false
+    };
 }
 
 public sealed class EmailJaCadastradoException(Exception causa)

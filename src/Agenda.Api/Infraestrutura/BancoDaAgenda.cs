@@ -7,8 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Agenda.Api.Infraestrutura;
 
-public sealed class BancoDaAgenda(DbContextOptions<BancoDaAgenda> opcoes) : IdentityDbContext<IdentityUser>(opcoes)
+public class BancoDaAgenda : IdentityDbContext<IdentityUser>
 {
+    public BancoDaAgenda(DbContextOptions<BancoDaAgenda> opcoes) : base(opcoes) { }
+    protected BancoDaAgenda(DbContextOptions opcoes) : base(opcoes) { }
     public DbSet<Contato> Contatos => Set<Contato>();
     public DbSet<RegistroPendente> RegistrosPendentes => Set<RegistroPendente>();
     public DbSet<PerfilDaAgenda> PerfisDaAgenda => Set<PerfilDaAgenda>();

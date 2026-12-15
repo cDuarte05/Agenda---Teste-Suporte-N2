@@ -15,7 +15,17 @@ construtor.Services.AddControllersWithViews(opcoes => opcoes.Filters.Add(new Aut
 construtor.Services.AddProblemDetails(opcoes => opcoes.CustomizeProblemDetails = contexto =>
     contexto.ProblemDetails.Extensions["traceId"] = contexto.HttpContext.TraceIdentifier);
 construtor.Services.AddAntiforgery(opcoes => opcoes.HeaderName = "X-CSRF-TOKEN");
-construtor.Services.AddDbContext<BancoDaAgenda>(opcoes => opcoes.UseSqlite(conexao));
+if (string.Equals(construtor.Configuration["Banco:Provedor"], "Postgres", StringComparison.OrdinalIgnoreCase))
+{
+    var conexaoPostgres = construtor.Configuration.GetConnectionString("Agenda") ??
+        throw new InvalidOperationException("Configure ConnectionStrings__Agenda para usar PostgreSQL.");
+    construtor.Services.AddDbContext<BancoDaAgenda, BancoPostgres>(opcoes =>
+        BancoPostgres.Configurar(opcoes, conexaoPostgres));
+}
+else
+{
+    construtor.Services.AddDbContext<BancoDaAgenda>(opcoes => opcoes.UseSqlite(conexao));
+}
 construtor.Services.AddIdentity<IdentityUser, IdentityRole>(opcoes =>
 {
     opcoes.Password.RequiredLength = 8;

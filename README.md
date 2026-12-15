@@ -1,5 +1,7 @@
 # Agenda telefônica
 
+[Publicação em nuvem com Supabase e Railway](docs/publicacao.md)
+
 Agenda telefônica para o desafio técnico de Suporte N2. Cada usuário pode cadastrar, buscar, editar e excluir seus contatos. O projeto também demonstra como investigar uma falha de cadastro e preparar um repasse ao N3.
 
 **Estado atual** — CRUD de contatos com Vue, PrimeVue, SQLite, Swagger, registro por e-mail e telefone internacional. A aplicação e a caixa de demonstração sobem com Docker Compose.

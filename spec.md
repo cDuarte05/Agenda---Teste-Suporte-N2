@@ -61,6 +61,14 @@
 - **Produção no Railway:** Envio pela API transacional do Brevo (`EMAIL_TRANSPORTE=brevo`) ou Resend (`EMAIL_TRANSPORTE=resend`) via HTTPS.
 - **Desenvolvimento e testes locais:** MailKit via SMTP com Mailpit no Docker Compose (`EMAIL_TRANSPORTE=smtp`).
 
+### 8.1 Aceite dos e-mails na publicação
+
+Execução em 15/12/2026 na agenda publicada no Railway, com Brevo via HTTPS e uma conta de teste em caixa Gmail. As etapas foram verificadas pela caixa de destino e pela API.
+
+- [x] **Cadastro.** `POST /api/cadastro/solicitacoes` respondeu `202`. O e-mail chegou com link HTTPS para a agenda. `POST /api/cadastro/verificacoes` aceitou o token com `200` e `POST /api/cadastro/conclusoes` criou a conta com `201`.
+- [x] **Recuperação.** `POST /api/recuperacao-senha/solicitacoes` respondeu `202`. O Gmail recebeu o link HTTPS para `/reset-password`. A validação respondeu `200` e a redefinição respondeu `204`.
+- [x] **Uso único e autenticação após a redefinição.** A validação do token consumido respondeu `400`. O login com a senha anterior respondeu `401` e o login com a nova senha respondeu `204`.
+
 ## 9. Máscara na Exibição de Contatos
 
 - Formatador compartilhado de telefone na lista, nos detalhes e na edição (`+55 (19) 99999-9999`), preservando dígitos armazenados e número canônico no link `tel:`.
@@ -98,14 +106,14 @@
 ## 12. Recuperação de Senha ("Esqueci a senha")
 
 1. Adicionar **Esqueci minha senha** no login.
-2. Responder de forma uniforme à solicitação por e-mail, independentemente de a conta existir. Para conta elegível, gerar com `RandomNumberGenerator` um token opaco de 32 bytes, de uso único e válido por 15 minutos, e enfileirar o envio do link `${APP_BASE_URL}/reset-password?token=<TOKEN>`.
+2. Responder de forma uniforme à solicitação por e-mail, independentemente de a conta existir. Para conta elegível, gerar com `RandomNumberGenerator` um token opaco de 32 bytes, de uso único e válido por 15 minutos. Enviar o link `${APP_BASE_URL}/reset-password?token=<TOKEN>` pelo transporte da seção 8, com fila no Compose e envio direto via Brevo na agenda publicada.
 3. Ao abrir o link, validar o token antes de liberar **Nova senha** e **Confirmar nova senha**. Usar FluentValidation para conferir os campos. Consumir o token na mesma transação em que a senha é redefinida. Links inválidos, expirados ou usados devem orientar a solicitar outro.
 
 ## 13. Requisitos de Arquitetura, Engenharia e Diferenciais Técnicos
 
 - **Backend .NET.** Usar Controllers, Services, Repositories, Interfaces e DI nativa. Aplicar CQRS com EF Core nos Commands e Dapper nas Queries. Centralizar regras no domínio/aplicação, validar Commands e DTOs com FluentValidation e usar AutoMapper para mapeamento de objetos.
 - **Segurança e documentação.** Autenticar com JWT, usar o hash de senhas do Identity e proteger operações privadas com isolamento por `userId`. Documentar rotas, payloads, respostas e autenticação `Authorization: Bearer <token>` em Swagger/OpenAPI.
-- **Mensageria.** Enfileirar os e-mails de verificação e recuperação com RabbitMQ e processá-los em um Worker com retentativas e tratamento de falhas. O aceite integrado usa MailKit e Mailpit no Compose. A agenda publicada usa envio direto pelo adaptador Brevo HTTPS, conforme a seção 8. A ativação da fila no Railway depende do provisionamento descrito em tasks.md.
+- **Mensageria.** No Docker Compose, enfileirar os e-mails de verificação e recuperação com RabbitMQ e processá-los em um Worker com retentativas e tratamento de falhas. O aceite integrado usa MailKit e Mailpit. A demonstração publicada usa envio direto pelo adaptador Brevo HTTPS, conforme a seção 8. O provisionamento da fila no Railway é uma evolução opcional registrada em `tasks.md`.
 - **Frontend Vue.** Manter componentes separados para widget de ajuda, DDI e máscara, contatos, Meu Perfil, papel de parede e fluxos de autenticação.
 - **Testes.** Usar xUnit com Moq e FluentAssertions para cobrir regras, handlers, validadores, serviços e isolamento. Usar Vitest e Vue Test Utils para máscara/DDI, formulários e widget de ajuda.
 - **Containers.** Manter build multi-stage em Dockerfile e orquestrar API, frontend, banco e RabbitMQ no `docker-compose.yml`, incluindo Worker e caixa de e-mail de teste. A demonstração em Compose deve funcionar sem chaves de SaaS.

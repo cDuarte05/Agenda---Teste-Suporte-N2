@@ -28,12 +28,29 @@ Abra a [agenda local](http://localhost:8080) e entre com `analista@example.com` 
 - **Mensageria.** A outbox transacional, o RabbitMQ e o Worker estão ativos no Compose. Na agenda publicada, o Railway usa PostgreSQL no Supabase e entrega e-mails pelo Brevo via HTTPS. [Guia de publicação e diagnóstico](docs/publicacao.md)
 - **RAG.** A Ajuda prioriza códigos de erro, combina busca textual e vetorial quando o Gemini está configurado e cita os trechos da base. A Groq é opcional para sintetizar a resposta. [Guia do RAG e teste pelo terminal](docs/suporte/rag.md)
 
+### Manter a demonstração online após o Trial
+
+1. No painel do workspace, selecione **Free** em [Plans](https://railway.com/workspace/plans) quando a opção estiver disponível. Se o Trial já tiver terminado, publique novamente o serviço da `master`. O plano Free custa US$ 0, dispensa cartão e inclui US$ 5 de recursos por mês. [Regras do plano gratuito](https://docs.railway.com/pricing/free-plan)
+2. Mantenha a API .NET e o Vue no mesmo serviço Railway, com PostgreSQL no Supabase e Brevo via HTTPS. RabbitMQ e Worker fazem parte da execução local com Docker Compose. O serviço do plano Free pode dormir entre acessos e a primeira resposta pode demorar. Se a franquia acabar, o Railway pausa o serviço até o próximo ciclo. Acompanhe a projeção em [Usage](https://railway.com/workspace/usage). [Limites do Railway](https://docs.railway.com/pricing/free-plan)
+3. Depois da transição, verifique `/health/ready`, teste o login e solicite um e-mail de teste. Se o banco estiver pausado por baixa atividade, reative o projeto no painel do Supabase e repita a verificação. [Guia de publicação da agenda](docs/publicacao.md) · [Pausa e restauração do Supabase](https://supabase.com/docs/guides/platform/free-project-pausing)
+
 ## Testar
 
 - **Swagger local.** Abra [Swagger](http://localhost:8080/swagger), obtenha o token em `POST /api/sessao/bearer` com a conta fictícia e use **Authorize**.
 - **Backend.** Execute `dotnet test --collect "XPlat Code Coverage"` na raiz. O relatório fica em `testes/Agenda.Testes/TestResults`.
 - **Frontend.** Em `src/agenda-web`, execute `npm ci`, `npm test` e `npm run build`.
 - **Navegador no Compose.** Em `src/agenda-web`, execute `npx playwright-core install chromium` e `node verificar-compose.mjs` com a aplicação local em execução. O [workflow do GitHub Actions](.github/workflows/verificacao.yml) repete o fluxo em SQLite e PostgreSQL e verifica a persistência após reiniciar.
+
+### Cadastro e recuperação na agenda publicada
+
+Validação em 15/12/2026 com uma conta de teste e entrega pelo Brevo em uma caixa Gmail.
+
+| Fluxo | Resultado observado |
+| --- | --- |
+| Cadastro | Solicitação aceita (`202`), link HTTPS recebido, token validado (`200`) e conta criada (`201`). |
+| Recuperação | Solicitação aceita (`202`), link HTTPS recebido, token validado (`200`) e senha redefinida (`204`). A API recusou a reutilização do token (`400`) e o login com a senha anterior (`401`). O login com a nova senha retornou `204`. |
+
+Para repetir, cadastre uma conta de teste pelo e-mail. Na tela de login, use **Esqueci minha senha**, abra o novo link e entre com a senha redefinida. [Critérios e evidências de aceite](spec.md#81-aceite-dos-e-mails-na-publicação)
 
 Para desenvolver sem Compose, execute `dotnet run --project src/Agenda.Api --no-launch-profile -- --Demonstracao=true --urls=http://localhost:8080` na raiz e `npm run dev` em `src/agenda-web`. Abra `http://localhost:5173`. Essa opção permite usar as contas fictícias. O fluxo de e-mail requer o transporte configurado ou o Compose.
 

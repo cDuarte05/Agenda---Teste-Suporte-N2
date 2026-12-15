@@ -53,8 +53,41 @@ h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.75rem); letter-spacing: -.045em;
   background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .lista-ddi button[aria-pressed="true"], .lista-ddi button:hover { background: #e6f4ee; }
 .lista-ddi button:focus-visible { outline: 2px solid #17634b; outline-offset: -2px; }
+.aplicacao { min-height: 100dvh; }
+.layout-agenda main { min-width: 0; padding-bottom: 6rem; }
+.navegacao-agenda { display: flex; gap: .4rem; padding: .5rem max(1rem, env(safe-area-inset-right));
+  padding-bottom: max(.5rem, env(safe-area-inset-bottom)); position: fixed; inset: auto 0 0;
+  z-index: 5; border-top: 1px solid #dce7e4; background: #fff; }
+.navegacao-agenda > button { flex: 1; justify-content: center; }
+.navegacao-agenda [aria-current="page"] { background: #d9f2e7; color: #113d2e; font-weight: 700; }
+.perfil-agenda { display: grid; gap: 1rem; max-width: 44rem; }
+.secao-perfil { padding: 1rem; }
+.secao-perfil h2 { margin: 0; font-size: 1.125rem; }
+.secao-perfil select { min-height: 44px; border-radius: .35rem; font: inherit; padding: .55rem; }
+.escolha-imagem { margin-top: .65rem; }
+.escolha-imagem input { max-width: 100%; min-height: 44px; }
+.escolha-imagem input::file-selector-button { min-height: 44px; font: inherit; }
+.escolha-imagem img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: .5rem; }
+.escolha-imagem img.previa-papel { width: min(100%, 14rem); height: 5rem; }
+.iniciais img { width: 2.65rem; height: 2.65rem; border-radius: 50%; object-fit: cover; }
+.fundo-aurora { background-image: linear-gradient(135deg, #d0e6ff, #d2f1db 62%, #f3f7f6); }
+.fundo-areia { background: #f3e6d3; }
+.fundo-trama { background: radial-gradient(#acc4b7 1px, #f3f7f6 1px) 0 0 / 12px 12px; }
+.fundo-personalizado { background: linear-gradient(#f3f7f6e8, #f3f7f6ed), var(--papel) center / cover fixed; }
+.tema-escuro { color: #ecf7f2; background-color: #172624; }
+.tema-escuro.fundo-aurora { background-image: linear-gradient(135deg, #183953, #174332); }
+.tema-escuro.fundo-areia { background: #3e3529; }
+.tema-escuro.fundo-trama { background: radial-gradient(#496359 1px, #172624 1px) 0 0 / 12px 12px; }
+.tema-escuro.fundo-personalizado { background: linear-gradient(#172624e8, #172624ed), var(--papel) center / cover fixed; }
+.tema-escuro .painel, .tema-escuro .cabecalho, .tema-escuro .navegacao-agenda { background: #243936; border-color: #57736a; }
+.tema-escuro a, .tema-escuro .estado, .tema-escuro .titulo p, .tema-escuro .retorno { color: #beebd7; }
+.agenda-escura .lista-ddi button[aria-pressed="true"], .agenda-escura .lista-ddi button:hover { background: #364d44; }
 @media (min-width: 641px) {
   .contato { grid-template-columns: 2.65rem minmax(0, 1fr) minmax(8rem, auto) auto; gap: 1rem; }
   .telefone, .contato .acoes { grid-column: auto; }
   .contato .acoes { justify-content: flex-end; }
+}
+@media (min-width: 900px) {
+  .layout-agenda { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.25rem; }
+  .navegacao-agenda { display: grid; align-self: start; margin-top: 3.5rem; position: static; padding: .4rem; border: 1px solid #dce7e4; border-radius: .75rem; }
 }

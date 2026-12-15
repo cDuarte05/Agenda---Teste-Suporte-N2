@@ -9,6 +9,21 @@ export interface DadosContato {
 
 export interface Contato extends DadosContato {
   id: string
+  avatarId?: string | null
+}
+
+export interface Perfil {
+  nome: string
+  email: string
+  telefone: string
+  paisTelefone: CountryCode
+  avatarId: string | null
+}
+
+export interface Preferencias {
+  tema: string
+  papelDeParede: string
+  papelDeParedeId: string | null
 }
 
 export interface Pagina {
@@ -27,7 +42,7 @@ interface Problema {
 
 export class ErroDaApi extends Error {
   constructor(public status: number, public problema: Problema) {
-    super(problema.title ?? 'Não foi possível concluir a operação.')
+    super(Object.values(problema.errors ?? {})[0]?.[0] ?? problema.title ?? 'Não foi possível concluir a operação.')
   }
 }
 
@@ -38,9 +53,11 @@ export async function solicitar<T>(rota: string, metodo = 'GET', dados?: object)
     if (!resposta.ok) throw new ErroDaApi(resposta.status, {})
     headers['X-CSRF-TOKEN'] = (await resposta.json()).token
   }
-  if (dados) headers['Content-Type'] = 'application/json'
+  if (dados && !(dados instanceof FormData)) headers['Content-Type'] = 'application/json'
 
-  const resposta = await fetch(rota, { method: metodo, headers, body: dados && JSON.stringify(dados) })
+  const resposta = await fetch(rota, {
+    method: metodo, headers, body: dados instanceof FormData ? dados : dados && JSON.stringify(dados),
+  })
   if (!resposta.ok) {
     const problema = await resposta.json().catch(() => ({}))
     throw new ErroDaApi(resposta.status, problema)

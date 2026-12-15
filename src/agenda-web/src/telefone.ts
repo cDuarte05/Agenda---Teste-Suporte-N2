@@ -45,3 +45,9 @@ export function telefoneCanonico(valor: NumeroDeTelefone) {
   const numero = parsePhoneNumberFromString(valor.numeroNacional, valor.paisIso)
   return numero?.number ?? '+' + getCountryCallingCode(valor.paisIso) + valor.numeroNacional
 }
+
+export function exibirTelefone(telefone: string, pais: CountryCode = 'BR') {
+  if (!telefone) return ''
+  const valor = deTelefone(telefone, pais)
+  return '+' + getCountryCallingCode(pais) + ' ' + formatarTelefone(valor)
+}

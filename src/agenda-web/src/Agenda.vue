@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -8,8 +8,10 @@ import AcessoDaAgenda from './AcessoDaAgenda.vue'
 import CadastroDaAgenda from './CadastroDaAgenda.vue'
 import CabecalhoDaAplicacao from './CabecalhoDaAplicacao.vue'
 import FormularioDeContato from './FormularioDeContato.vue'
+import MeuPerfil from './MeuPerfil.vue'
+import { urlDaMidia } from './imagens'
 import TabelaDeContatos from './TabelaDeContatos.vue'
-import { ErroDaApi, solicitar, type Contato, type DadosContato, type Pagina } from './api'
+import { ErroDaApi, solicitar, type Contato, type DadosContato, type Pagina, type Preferencias } from './api'
 
 const endereco = new URL(window.location.href)
 const verificarCadastro = endereco.searchParams.get('cadastro') === 'verificar'
@@ -30,6 +32,19 @@ const ocupado = ref(false)
 const falhaNoDialogo = ref('')
 const diagnostico = ref('')
 const erros = ref<Record<string, string[]>>({})
+const aba = ref<'contatos' | 'perfil'>('contatos')
+const padrao: Preferencias = { tema: 'claro', papelDeParede: 'padrao', papelDeParedeId: null }
+const preferencias = ref<Preferencias>({ ...padrao })
+const avatarPendente = ref<File | null>()
+watch(() => preferencias.value.tema,
+  tema => document.documentElement.classList.toggle('agenda-escura', tema === 'escuro'))
+
+async function carregarPreferencias() {
+  try {
+    const dados = await solicitar<Preferencias>('/api/perfil/preferencias')
+    if (estado.value === 'agenda') preferencias.value = dados
+  } catch { /* A lista continua disponível com o tema atual. */ }
+}
 
 async function carregar(numero = 1) {
   carregando.value = true
@@ -37,7 +52,9 @@ async function carregar(numero = 1) {
   const consulta = new URLSearchParams({ busca: termoAplicado.value, pagina: String(numero), tamanho: '10' })
   try {
     pagina.value = await solicitar<Pagina>('/api/contatos?' + consulta)
+    const abriuSessao = estado.value !== 'agenda'
     estado.value = 'agenda'
+    if (abriuSessao) void carregarPreferencias()
   } catch (falha) {
     if (falha instanceof ErroDaApi && falha.status === 401) {
       estado.value = 'acesso'
@@ -56,6 +73,7 @@ function buscar() {
 
 function abrir(contato: Contato | null) {
   selecionado.value = contato
+  avatarPendente.value = undefined
   erros.value = {}
   falhaNoDialogo.value = ''
   diagnostico.value = ''
@@ -76,7 +94,20 @@ async function salvar(dados: DadosContato) {
   erros.value = {}
   const contato = selecionado.value
   try {
-    await solicitar(contato ? '/api/contatos/' + contato.id : '/api/contatos', contato ? 'PUT' : 'POST', dados)
+    const salvo = await solicitar<Contato>(contato ? '/api/contatos/' + contato.id : '/api/contatos', contato ? 'PUT' : 'POST', dados)
+    if (avatarPendente.value !== undefined) {
+      try {
+        const arquivo = avatarPendente.value
+        const corpo = new FormData()
+        if (arquivo) corpo.append('arquivo', arquivo)
+        await solicitar('/api/contatos/' + salvo.id + '/avatar', arquivo ? 'PUT' : 'DELETE', arquivo ? corpo : undefined)
+      } catch (falha) {
+        selecionado.value = { ...salvo, avatarId: contato?.avatarId }
+        falhaNoDialogo.value = 'Contato salvo. Não foi possível atualizar a foto. Tente salvar novamente.'
+        await carregar(pagina.value.pagina)
+        return
+      }
+    }
     formulario.value = false
     aviso.value = contato ? 'Contato atualizado.' : 'Contato cadastrado.'
     await carregar(contato ? pagina.value.pagina : 1)
@@ -127,6 +158,8 @@ async function sair() {
   try {
     await solicitar('/api/sessao/sair', 'POST')
     pagina.value = { itens: [], pagina: 1, tamanho: 10, total: 0 }
+    preferencias.value = { ...padrao }
+    aba.value = 'contatos'
     busca.value = termoAplicado.value = aviso.value = ''
     estado.value = 'acesso'
   } catch {
@@ -144,15 +177,24 @@ onMounted(() => { if (!verificarCadastro) void carregar() })
 </script>
 
 <template>
+  <div class="aplicacao" :class="['tema-' + preferencias.tema, 'fundo-' + preferencias.papelDeParede]"
+    :style="preferencias.papelDeParede === 'personalizado' && preferencias.papelDeParedeId
+      ? { '--papel': 'url(' + urlDaMidia(preferencias.papelDeParedeId) + ')' } : undefined">
   <CabecalhoDaAplicacao :conectado="estado === 'agenda'" @sair="sair" />
-  <main class="largura">
+  <div :class="{ 'layout-agenda': estado === 'agenda' }" class="largura">
+    <nav v-if="estado === 'agenda'" class="navegacao-agenda" aria-label="Seções da agenda">
+      <Button label="Contatos" text :aria-current="aba === 'contatos' ? 'page' : undefined" @click="aba = 'contatos'" />
+      <Button label="Meu Perfil" text :aria-current="aba === 'perfil' ? 'page' : undefined" @click="aba = 'perfil'" />
+    </nav>
+  <main>
     <AcessoDaAgenda v-if="estado === 'acesso'" :email-inicial="emailCadastrado" @entrou="carregar()"
       @cadastrar="estado = 'cadastro'" />
     <CadastroDaAgenda v-else-if="estado === 'cadastro'" :token-inicial="tokenDoCadastro"
       @voltar="voltarParaAcesso()" @concluiu="voltarParaAcesso" />
     <p v-else-if="estado === 'iniciando' && carregando" role="status">Carregando agenda…</p>
     <Message v-if="mensagem" severity="error">{{ mensagem }} <Button label="Tentar novamente" text @click="carregar()" /></Message>
-    <template v-if="estado === 'agenda'">
+    <MeuPerfil v-if="estado === 'agenda' && aba === 'perfil'" :preferencias="preferencias" @atualizou="carregarPreferencias" />
+    <template v-if="estado === 'agenda' && aba === 'contatos'">
       <div class="titulo">
         <div><h1>Contatos</h1><p>Seu diretório de nomes, e-mails e telefones.</p></div>
         <Button label="Novo contato" @click="abrir(null)" />
@@ -178,7 +220,7 @@ onMounted(() => { if (!verificarCadastro) void carregar() })
       <Message v-if="falhaNoDialogo" severity="error">{{ falhaNoDialogo }}</Message>
       <p v-if="diagnostico" class="diagnostico">Código de suporte · {{ diagnostico }}</p>
       <FormularioDeContato v-if="formulario" :inicial="selecionado" :erros="erros" :salvando="ocupado"
-        @salvar="salvar" @cancelar="formulario = false" />
+        @salvar="salvar" @cancelar="formulario = false" @imagem="arquivo => avatarPendente = arquivo" />
     </Dialog>
     <Dialog :visible="!!exclusao" modal header="Excluir contato" :closable="!ocupado" :close-on-escape="!ocupado"
       class="dialogo" @update:visible="visivel => { if (!visivel) exclusao = null }">
@@ -190,4 +232,6 @@ onMounted(() => { if (!verificarCadastro) void carregar() })
       </div>
     </Dialog>
   </main>
+  </div>
+  </div>
 </template>

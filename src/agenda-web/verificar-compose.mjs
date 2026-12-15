@@ -102,7 +102,47 @@ try {
   await pagina.getByRole('button', { name: 'Portugal +351' }).click()
   await pagina.getByLabel('Telefone', { exact: true }).fill('912345678')
   await pagina.getByRole('button', { name: 'Salvar contato' }).click()
-  await pagina.getByRole('link', { name: '+351912345678' }).waitFor()
+  await pagina.locator('a[href="tel:+351912345678"]').waitFor()
+  assert.match(await pagina.locator('a[href="tel:+351912345678"]').innerText(), /^\+351 /)
+
+  await pagina.getByRole('button', { name: 'Meu Perfil' }).click()
+  await pagina.getByRole('heading', { name: 'Meu Perfil' }).waitFor()
+  await pagina.getByLabel('Nome', { exact: true }).fill('Perfil verificado')
+  await pagina.getByRole('button', { name: 'Salvar perfil' }).click()
+  await pagina.getByText('Perfil atualizado.', { exact: true }).waitFor()
+  const base64 = await pagina.evaluate(() => {
+    const tela = document.createElement('canvas')
+    tela.width = 1700
+    tela.height = 1300
+    const desenho = tela.getContext('2d')
+    desenho.fillStyle = '#204f3e'
+    desenho.fillRect(0, 0, tela.width, tela.height)
+    return tela.toDataURL('image/png').split(',')[1]
+  })
+  const arquivo = { name: 'original.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') }
+  await pagina.getByLabel('Foto de perfil').setInputFiles(arquivo)
+  await pagina.getByText('Imagem salva.', { exact: true }).waitFor()
+  await pagina.getByLabel('Imagem de fundo personalizada').setInputFiles(arquivo)
+  await pagina.locator('.fundo-personalizado').waitFor()
+  await pagina.getByLabel('Tema', { exact: true }).selectOption('escuro')
+  await pagina.getByRole('button', { name: 'Salvar aparência' }).click()
+  await pagina.locator('.tema-escuro').waitFor()
+  await pagina.getByRole('button', { name: 'Contatos', exact: true }).click()
+  await pagina.getByRole('button', { name: 'Editar Contato verificado' }).click()
+  await pagina.getByLabel('Foto do contato (opcional)').setInputFiles(arquivo)
+  await pagina.locator('img[alt="Prévia"]').waitFor()
+  await pagina.getByRole('button', { name: 'Salvar contato' }).click()
+  await pagina.locator('.iniciais img').waitFor()
+  await pagina.getByRole('button', { name: 'Sair' }).click()
+  await pagina.getByLabel('E-mail', { exact: true }).fill(email)
+  await pagina.getByLabel('Senha', { exact: true }).fill(senha)
+  await pagina.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await pagina.locator('.tema-escuro.fundo-personalizado').waitFor()
+  await pagina.getByText('Contato verificado', { exact: true }).waitFor()
+  await pagina.getByRole('button', { name: 'Meu Perfil' }).click()
+  assert.equal(await pagina.getByLabel('Nome', { exact: true }).inputValue(), 'Perfil verificado')
+  await pagina.setViewportSize({ width: 375, height: 800 })
+  await verificarLargura()
 
   const segundoEmail = 'codigo-' + randomUUID() + '@example.com'
   await pagina.getByRole('button', { name: 'Sair' }).click()

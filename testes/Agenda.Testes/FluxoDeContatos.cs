@@ -13,6 +13,17 @@ public sealed class FluxoDeContatos
     private static readonly DadosContato Ana = new("Ana Lima", "ana@example.com", "(11) 98765-4321");
 
     [Fact]
+    public async Task CriarContatoIndicaOrigemHttpsMesmoComRequisicaoHttpInterna()
+    {
+        using var banco = new AgendaDeTeste("https://agenda.example.com");
+        using var cliente = await banco.EntrarAsync();
+        using var criacao = await cliente.PostAsJsonAsync(Rota, Ana);
+        Assert.Equal(HttpStatusCode.Created, criacao.StatusCode);
+        var contato = await criacao.Content.ReadFromJsonAsync<ContatoDto>();
+        Assert.Equal($"https://agenda.example.com{Rota}/{contato!.Id}", criacao.Headers.Location?.AbsoluteUri);
+    }
+
+    [Fact]
     public async Task CadastrarBuscarEditarEExcluir()
     {
         using var banco = new AgendaDeTeste();
@@ -114,13 +125,14 @@ public sealed class FluxoDeContatos
         Assert.Equal(HttpStatusCode.OK, (await retorno.GetAsync($"/api/midias/{id}")).StatusCode);
     }
 
-    private sealed class AgendaDeTeste : WebApplicationFactory<Program>
+    private sealed class AgendaDeTeste(string? origemPublica = null) : WebApplicationFactory<Program>
     {
         private readonly string caminho = Path.Combine(Path.GetTempPath(), $"agenda-{Guid.NewGuid():N}.db");
 
         protected override void ConfigureWebHost(IWebHostBuilder construtor)
         {
             construtor.UseSetting("Demonstracao", "true");
+            if (origemPublica is not null) construtor.UseSetting("APP_BASE_URL", origemPublica);
             construtor.UseSetting("ConnectionStrings:Agenda", $"Data Source={caminho};Pooling=False");
         }
 

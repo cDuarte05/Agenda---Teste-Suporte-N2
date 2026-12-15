@@ -12,7 +12,7 @@ namespace Agenda.Api.Contatos;
 [Route("api/contatos")]
 public sealed class ContatosController(
     ComandosDeContatos comandos, ConsultasDeContatos consultas, IValidator<DadosContato> validador,
-    ILogger<ContatosController> logger) : Controller
+    ILogger<ContatosController> logger, IConfiguration configuracao) : Controller
 {
     private string Proprietario => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -36,6 +36,12 @@ public sealed class ContatosController(
     {
         if (!await ValidarAsync(dados, cancelamento)) return ValidationProblem(ModelState);
         var contato = await comandos.CriarAsync(Proprietario, dados, cancelamento);
+        if (Uri.TryCreate(configuracao["APP_BASE_URL"], UriKind.Absolute, out var origem))
+        {
+            var localizacao = Url.Action(nameof(Obter), null, new { contato.Id }, origem.Scheme, origem.Authority)!;
+            return Created(localizacao, contato);
+        }
+
         return CreatedAtAction(nameof(Obter), new { contato.Id }, contato);
     }
 

@@ -1,6 +1,6 @@
 # Tarefas SDD · Agenda telefônica
 
-**Estado** — aguardando aprovação de [plan.md](plan.md) e deste arquivo. Cada tarefa inclui uma verificação para fechar a entrega.
+**Estado** — plano aprovado e implementação publicada. O [pipeline de aceite](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49430340573) validou a versão implementada.
 
 | ID | Dependência | Tarefa | Verificação |
 |---|---|---|---|
@@ -18,3 +18,9 @@
 | T12 | T01, T08, T10, T11 | Revisar composição mobile-first e teclado. | A 360, 375 e 430 px, sem rolagem horizontal e com alvos de 44 px. Verificar teclado, zoom e popover em desktop. |
 | T13 | T04 | Adicionar SMTP local ao Compose e documentar as portas, variáveis e configuração. | Um comando sobe a agenda e a caixa de teste. A mensagem recebida contém URL para o ambiente local. |
 | T14 | T07, T10, T11, T12, T13 | Validar fluxo completo e preparar evidência. | Em clone limpo, solicitar e-mail, abrir mensagem, concluir cadastro, entrar e criar contato com DDI. Executar regressão de backend/frontend, conferir volume, atualizar README e marcar os critérios verificados. |
+
+## Evidências
+
+- 19 testes de backend aprovados, incluindo migração de contato existente, validade e reenvio do token, conclusão concorrente e validação de país.
+- 4 testes de frontend aprovados, incluindo preservação de formulário e conclusão com resposta HTTP 201 sem corpo.
+- Navegador no Compose verificou e-mail entregue ao Mailpit, link, código manual, login, cadastro e edição de contato, DDI compartilhado e máscaras brasileiras. Também verificou ausência de rolagem horizontal a 360, 375 e 430 px, alvos de 44 px e fechamento do seletor pelo teclado.

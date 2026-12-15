@@ -25,15 +25,16 @@ A tabela define como verificar cada requisito do recrutador.
 | Escopo | Situação |
 |---|---|
 | CRUD .NET e Vue, regras de negócio, padrões, EF Core, FluentValidation, Swagger e componentes | Implementados. A API usa .NET 10 e a interface usa Vue 3 e PrimeVue. |
-| Testes | 25 testes de backend e 4 de frontend passaram. O Coverlet reportou 64,1% de linhas e 58,7% de ramos na API. O build do frontend passou. |
+| Testes | 35 testes de backend e 4 de frontend passaram. O Coverlet reportou 62,5% de linhas e 48,3% de ramos na API. O build do frontend passou. |
 | Diferenciais | CQRS, autenticação e isolamento por usuário, testes de frontend e Dockerfile implementados. RabbitMQ segue opcional. |
 | Spec §§ 1, 3 e 9 | Título, layout responsivo, pop-up de DDI, busca, máscaras e formatação na lista implementados. O roteiro automatizado mede larguras de 360 a 1024 px. O roteiro passou no clone limpo e no GitHub Actions. Códigos compartilhados, como `+1`, exibem as opções para escolha. |
 | Spec §§ 2 e 8 | Cadastro e novo login confirmados pelo responsável no ambiente publicado. Após ajustar o Brevo, o novo envio chegou ao Gmail e liberou o formulário em outra sessão. O Compose usa MailKit e Mailpit e o Railway usa a API HTTPS do Brevo. A seção 8 da especificação descreve os dois transportes. |
 | Spec §§ 5 a 7 | Contatos e preferências por conta, Meu Perfil, troca de senha, avatar e fundo com compressão via Canvas implementados. A persistência após novo login e reinício foi confirmada no roteiro de navegador. |
+| Spec § 11 | Ajuda com fontes do KB-002 e contato salvo por frase verificados no navegador em produção. O roteiro do Compose cobre ajuda sem chave e cadastro por frase. |
 
-O fluxo completo com Docker Compose passou em clone limpo com SQLite e Mailpit. No GitHub Actions, as matrizes SQLite e PostgreSQL passaram, incluindo a verificação no navegador após o reinício. [Execução do GitHub Actions](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49460865008)
+O fluxo completo com Docker Compose passou em clone limpo com SQLite e Mailpit. No GitHub Actions, as matrizes SQLite e PostgreSQL passaram, incluindo a verificação no navegador após o reinício. [Execução do GitHub Actions](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49466730853)
 
-Revise também os alertas das dependências de desenvolvimento do frontend. A auditoria das dependências de produção do npm reportou zero alertas. RAG está descrito na arquitetura como evolução e fica fora dos requisitos do recrutador.
+A verificação npm das dependências de produção reportou zero alertas. O RAG de suporte é um diferencial e mantém a consulta aos artigos quando a geração está indisponível.
 
 ## Casos de uso prioritários
 

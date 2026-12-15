@@ -4,7 +4,29 @@
 
 Agenda telefônica para o desafio técnico de Suporte N2. Cada usuário pode cadastrar, buscar, editar e excluir seus contatos. O projeto também demonstra como investigar uma falha de cadastro e preparar um repasse ao N3.
 
-**Estado atual** — CRUD de contatos com Vue, PrimeVue, SQLite, Swagger, registro por e-mail e telefone internacional. A aplicação e a caixa de demonstração sobem com Docker Compose.
+Agenda com ASP.NET Core em .NET 10, Vue 3, PrimeVue, EF Core e Swagger. Inclui cadastro por e-mail, ajuda N2 com base de conhecimento e preenchimento de contatos por frase.
+
+## Roteiro rápido de avaliação
+
+**Online.** Abra a [agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/), clique em **Criar conta** e confirme o link enviado ao seu e-mail. Conclua o cadastro e entre com a senha escolhida.
+
+**Local.** Na raiz do repositório, execute `docker compose up --build` e abra a [agenda local](http://localhost:8080). Entre com `analista@example.com` e a senha fictícia `Agenda-N2!2026`. O modo local funciona sem chaves de serviços externos. Para testar a criação de conta localmente, consulte o [Mailpit](http://localhost:8025).
+
+### Testar a ajuda N2
+
+1. Abra **Ajuda**, digite `Meu link de cadastro expirou` e clique em **Consultar ajuda**.
+2. Confira se aparece o artigo **KB-002 | Link de cadastro expirado ou inválido**. Abra a fonte **Solicitar um novo link** para ler o trecho que sustenta a orientação.
+3. Para testar a busca por código de erro, consulte `EMAIL_JA_CADASTRADO` e confira o **KB-001**. Para reproduzir o conflito e preparar um repasse ao N3, siga o [procedimento de suporte](docs/suporte/kb-001-email-duplicado.md).
+
+A busca textual em .NET consulta os artigos Markdown em `docs/suporte`. Com `GROQ_API_KEY` configurada no servidor, a Groq sintetiza a resposta e a API valida as fontes citadas. Quando a síntese está indisponível, a agenda mostra os trechos recuperados. O modelo é configurável por `GROQ_MODELO`.
+
+### Testar o cadastro por frase
+
+1. Abra **Contatos → Novo contato → Preencher por frase**.
+2. Digite `Adicione Henrique com número (11) 98765-4321 e e-mail henrique@example.com` e clique em **Preencher formulário**. Confira o nome, o e-mail, o DDI e a máscara do telefone nos campos.
+3. Clique em **Salvar contato**. Busque pelo nome ou e-mail, recarregue a página e confira se o contato continua na lista. Use **Editar** e **Excluir** para completar o teste do CRUD.
+
+A API .NET extrai os dados da frase no próprio servidor. O botão **Salvar contato** grava o registro com as mesmas validações do formulário manual.
 
 ## Avaliar a API
 
@@ -64,11 +86,3 @@ Usar Conventional Commits com mensagens em português. O tipo padronizado para u
 | `refactor` | `refactor(frontend): extrair formulário de contato` |
 | `build` | `build(docker): empacotar API e frontend` |
 | `ci` | `ci: executar testes no GitHub Actions` |
-
-## Ajuda e preenchimento por frase
-
-Na agenda autenticada, abra **Ajuda** e pergunte, por exemplo, “Meu link de cadastro expirou”. A busca textual usa os artigos Markdown em `docs/suporte` e funciona no Compose sem chaves. Com `GROQ_API_KEY` no servidor, o backend envia os trechos relevantes e os termos da consulta reconhecidos na base para obter uma resposta sintetizada com fontes. Configure o modelo por `GROQ_MODELO`. Quando a síntese está indisponível, a interface mostra os artigos encontrados.
-
-Em **Novo contato → Preencher por frase**, experimente “Adicione Henrique com número (11) 98765-4321 e e-mail henrique@example.com”. A API .NET extrai os campos localmente. Revise o formulário e clique em **Salvar contato** para gravar. O cadastro usa as mesmas regras do formulário manual.
-
-O roteiro `verificar-compose.mjs` cobre a ajuda sem chave e o preenchimento por frase. Os testes .NET usam respostas simuladas da Groq para verificar citações e o comportamento quando o serviço responde com HTTP 429.

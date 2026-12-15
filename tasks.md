@@ -31,3 +31,6 @@
 - [x] T37 · Integrar JWT com Identity, proteção e isolamento por usuário. Documentar payloads, erros e Bearer no Swagger.
 - [x] T38 · Enfileirar registro e recuperação via RabbitMQ com outbox, Worker, retentativas e fila de falhas. Manter MailKit/Mailpit local e Brevo HTTPS no Railway.
 - [x] T39 · Orquestrar aplicação, Worker, banco e RabbitMQ no Compose, sem chaves na demonstração. Cobrir fluxos com xUnit, Moq/FluentAssertions, Vitest e teste integrado.
+
+- [x] T40 · Verificar a outbox sem broker. A API aceitou com HTTP 202, o Mailpit permaneceu vazio e o Worker entregou uma mensagem após iniciar o RabbitMQ. O token recebido passou na verificação com HTTP 200.
+- [ ] T41 · Provisionar broker privado, Worker e chaves persistentes no Railway. Confirmar cadastro e recuperação em caixa externa após ativar a fila.

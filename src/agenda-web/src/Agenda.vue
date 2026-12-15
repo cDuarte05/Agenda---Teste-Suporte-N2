@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import ChatAjudaFlutuante from './components/ajuda/ChatAjudaFlutuante.vue'
+import type { AcaoAssistidaChat } from './components/ajuda/ChatAjudaMensagens.vue'
+import type { ContextoTela } from './components/ajuda/ChatAjudaSugestoes.vue'
 import AcessoDaAgenda from './components/auth/AcessoDaAgenda.vue'
 import CadastroDaAgenda from './components/auth/CadastroDaAgenda.vue'
 import BarraDeBuscaContatos from './components/contatos/BarraDeBuscaContatos.vue'
@@ -21,18 +24,32 @@ const ModalExclusaoContato = defineAsyncComponent(
   () => import('./components/contatos/ModalExclusaoContato.vue'),
 )
 const MeuPerfil = defineAsyncComponent(() => import('./components/perfil/MeuPerfil.vue'))
+const RecuperarSenha = defineAsyncComponent(() => import('./components/auth/RecuperarSenha.vue'))
 
 const endereco = new URL(window.location.href)
 const verificarCadastro = endereco.searchParams.get('cadastro') === 'verificar'
-const tokenDoCadastro = ref(new URLSearchParams(endereco.hash.slice(1)).get('token') ?? undefined)
-if (verificarCadastro) window.history.replaceState(null, '', endereco.pathname)
+const recuperarSenha = endereco.searchParams.get('recuperar') === 'redefinir'
+const tokenDaUrl = new URLSearchParams(endereco.hash.slice(1)).get('token') ?? undefined
+const tokenDoCadastro = ref(verificarCadastro ? tokenDaUrl : undefined)
+const tokenDaRecuperacao = ref(recuperarSenha ? tokenDaUrl : undefined)
+if (verificarCadastro || recuperarSenha) {
+  window.history.replaceState(null, '', endereco.pathname)
+}
 
 const emailCadastrado = ref('')
-const estado = ref<'iniciando' | 'acesso' | 'agenda' | 'cadastro'>(
-  verificarCadastro ? 'cadastro' : 'iniciando',
+const avisoAcesso = ref('')
+const estado = ref<'iniciando' | 'acesso' | 'agenda' | 'cadastro' | 'recuperar'>(
+  verificarCadastro ? 'cadastro' : recuperarSenha ? 'recuperar' : 'iniciando',
 )
 const aba = ref<'contatos' | 'perfil'>('contatos')
 let geracaoSessao = 0
+
+const contextoChat = computed<ContextoTela>(() => {
+  if (estado.value === 'cadastro') return 'cadastro'
+  if (estado.value === 'recuperar') return 'recuperar'
+  if (estado.value === 'agenda') return aba.value === 'perfil' ? 'perfil' : 'contatos'
+  return 'acesso'
+})
 
 const {
   preferencias,
@@ -102,17 +119,43 @@ function limparSessao() {
   limparEstadoContatos()
   limparPreferencias()
   aba.value = 'contatos'
+  avisoAcesso.value = ''
   estado.value = 'acesso'
 }
 
 function voltarParaAcesso(email = '') {
   tokenDoCadastro.value = undefined
+  tokenDaRecuperacao.value = undefined
   emailCadastrado.value = email
+  avisoAcesso.value = ''
   estado.value = 'acesso'
 }
 
+function concluiuRecuperacao() {
+  tokenDaRecuperacao.value = undefined
+  emailCadastrado.value = ''
+  avisoAcesso.value = 'Senha redefinida com sucesso. Entre com a nova senha.'
+  estado.value = 'acesso'
+}
+
+function executarAcaoChat(acao: AcaoAssistidaChat['id']) {
+  if (acao === 'recuperar-senha' && estado.value !== 'agenda') {
+    estado.value = 'recuperar'
+    return
+  }
+  if (estado.value !== 'agenda') return
+  if (acao === 'novo-contato') {
+    aba.value = 'contatos'
+    abrirFormulario(null)
+  } else if (acao === 'perfil') {
+    aba.value = 'perfil'
+  } else if (acao === 'alternar-tema') {
+    void alternarTemaRapido()
+  }
+}
+
 onMounted(() => {
-  if (!verificarCadastro) void carregar()
+  if (!verificarCadastro && !recuperarSenha) void carregar()
 })
 </script>
 
@@ -141,11 +184,16 @@ onMounted(() => {
       />
 
       <main>
+        <BaseAlert v-if="estado === 'acesso' && avisoAcesso" severity="info" class="banner-acesso">
+          {{ avisoAcesso }}
+        </BaseAlert>
+
         <AcessoDaAgenda
           v-if="estado === 'acesso'"
           :email-inicial="emailCadastrado"
           @entrou="carregar()"
           @cadastrar="estado = 'cadastro'"
+          @recuperar="estado = 'recuperar'"
         />
 
         <CadastroDaAgenda
@@ -153,6 +201,13 @@ onMounted(() => {
           :token-inicial="tokenDoCadastro"
           @voltar="voltarParaAcesso()"
           @concluiu="voltarParaAcesso"
+        />
+
+        <RecuperarSenha
+          v-else-if="estado === 'recuperar'"
+          :token-inicial="tokenDaRecuperacao"
+          @voltar="voltarParaAcesso()"
+          @concluiu="concluiuRecuperacao"
         />
 
         <p v-else-if="estado === 'iniciando' && carregando" role="status">Carregando agenda…</p>
@@ -243,10 +298,21 @@ onMounted(() => {
         />
       </main>
     </div>
+
+    <ChatAjudaFlutuante
+      :conectado="estado === 'agenda'"
+      :contexto="contextoChat"
+      @acao="executarAcaoChat"
+    />
   </div>
 </template>
 
 <style scoped>
+.banner-acesso {
+  max-width: 27rem;
+  margin: 0 auto 0.75rem;
+}
+
 .paginacao {
   border-top: 1px solid var(--border-subtle);
   display: flex;

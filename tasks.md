@@ -1,8 +1,8 @@
 # Tarefas SDD · Agenda telefônica
 
-## Revisão das seções 5 a 10 · Aguardando aprovação
+## Revisão das seções 5 a 10 · Implementada
 
-Estas tarefas dependem da confirmação desta revisão e de [plan.md](plan.md).
+O [plano](plan.md) foi aprovado e o código foi publicado. A verificação de entrega SMTP externa de T16 permanece pendente de servidor SMTP, remetente verificado, endereço público e caixa externa autorizada. O [pipeline com Compose](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49438168169) confirmou a entrega via MailKit no Mailpit, o cadastro, a edição de perfil, a compressão de imagens e a recuperação de contatos e preferências após reiniciar o contêiner.
 
 | ID | Depende de | Tarefa | Verificação |
 |---|---|---|---|

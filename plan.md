@@ -1,6 +1,6 @@
 # Plano SDD · Agenda telefônica
 
-## Revisão das seções 5 a 10 · Aguardando aprovação
+## Revisão das seções 5 a 10 · Aprovada e implementada
 
 Esta revisão parte da versão implementada descrita abaixo. O cadastro usa Identity e `EnviadorSmtp`, com Mailpit no Compose e configuração `Email__*`. Contatos já têm chave estrangeira `ProprietarioId`, vinculada ao id do Identity. `PerfilDaAgenda` já guarda nome e país do telefone do cadastro, e `TabelaDeContatos.vue` usa iniciais e mostra hoje o número canônico. Preservar o cadastro, a autenticação por cookie e o recorte por usuário.
 

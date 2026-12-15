@@ -4,6 +4,8 @@ O contêiner serve Vue e ASP.NET Core no mesmo endereço. Em nuvem, o EF Core us
 
 ## Projeto Supabase e contêiner
 
+Nos planos Trial, Free e Hobby do Railway, configure `EMAIL_TRANSPORTE=resend`, `RESEND_API_KEY` como segredo e `RESEND_FROM` com um remetente de domínio verificado no Resend. Mantenha `APP_BASE_URL` apontando para a agenda pública. O remetente de teste `onboarding@resend.dev` permite confirmar o fluxo somente no endereço associado à conta Resend. Mailpit e SMTP continuam disponíveis no Compose local.
+
 O contêiner inclui a [CA pública do Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). Em conexões ao pooler com `SSL Mode=VerifyFull`, ela permite validar a cadeia TLS e o nome do servidor.
 
 1. Escolher um projeto Supabase separado para a agenda. Na opção **Connect**, obter os parâmetros do pooler em modo **Session**, porta 5432, para acesso por IPv4. Configurar a conexão como segredo do servidor.

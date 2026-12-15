@@ -58,16 +58,22 @@ construtor.Services.AddOptions<ConfiguracaoDeEmail>()
     .Configure(opcoes => ConfiguracaoDeEmail.AplicarAmbiente(
         construtor.Configuration.GetSection("Email").Get<ConfiguracaoDeEmail>() ?? new(),
         construtor.Configuration, opcoes))
-    .Validate(opcoes => opcoes.Porta is > 0 and <= 65535 &&
-        Uri.TryCreate(opcoes.OrigemPublica, UriKind.Absolute, out var origem) &&
+    .Validate(opcoes => Uri.TryCreate(opcoes.OrigemPublica, UriKind.Absolute, out var origem) &&
         (origem.Scheme == "https" || origem.Scheme == "http" && origem.IsLoopback) &&
         MimeKit.MailboxAddress.TryParse(opcoes.Remetente, out _) &&
+        (opcoes.Transporte == "resend" && !string.IsNullOrWhiteSpace(opcoes.ChaveResend) ||
+        opcoes.Transporte == "smtp" && opcoes.Porta is > 0 and <= 65535 &&
         (string.IsNullOrEmpty(opcoes.Usuario) || !string.IsNullOrEmpty(opcoes.Senha) &&
-            opcoes.Seguranca is MailKit.Security.SecureSocketOptions.StartTls or MailKit.Security.SecureSocketOptions.SslOnConnect),
-        "Configure uma porta SMTP válida, remetente válido e APP_BASE_URL HTTPS ou localhost.")
+            opcoes.Seguranca is MailKit.Security.SecureSocketOptions.StartTls or MailKit.Security.SecureSocketOptions.SslOnConnect)),
+        "Configure o transporte de e-mail, um remetente válido e APP_BASE_URL HTTPS ou localhost.")
     .ValidateOnStart();
 construtor.Services.AddSingleton(TimeProvider.System);
-construtor.Services.AddScoped<IEnviadorDeEmail, EnviadorSmtp>();
+construtor.Services.AddScoped<EnviadorSmtp>();
+construtor.Services.AddHttpClient<EnviadorResend>(cliente => cliente.Timeout = TimeSpan.FromSeconds(12));
+construtor.Services.AddScoped<IEnviadorDeEmail>(servicos =>
+    servicos.GetRequiredService<Microsoft.Extensions.Options.IOptions<ConfiguracaoDeEmail>>().Value.Transporte == "resend"
+        ? servicos.GetRequiredService<EnviadorResend>()
+        : servicos.GetRequiredService<EnviadorSmtp>());
 construtor.Services.AddScoped<ServicoDeCadastro>();
 construtor.Services.AddRateLimiter(opcoes =>
 {

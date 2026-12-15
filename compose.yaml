@@ -13,6 +13,9 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-agenda@example.com}
       SMTP_SECURITY: ${SMTP_SECURITY:-None}
+      EMAIL_TRANSPORTE: ${EMAIL_TRANSPORTE:-smtp}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     volumes:
       - agenda-dados:/dados

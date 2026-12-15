@@ -79,8 +79,10 @@ function escolher(pais: CountryCode) {
 }
 
 function fecharPainel() {
+  expansao.value = false
   if (movel.value) aberto.value = false
   else popover.value?.hide()
+  disparador.value?.focus()
 }
 
 function tratarTecla(evento: KeyboardEvent) {

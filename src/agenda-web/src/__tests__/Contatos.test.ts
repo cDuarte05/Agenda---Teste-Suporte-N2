@@ -6,6 +6,7 @@ import FormularioDeContato from '../components/contatos/FormularioDeContato.vue'
 import ListaDeContatos from '../components/contatos/ListaDeContatos.vue'
 import { useDebounce } from '../composables/useDebounce'
 import { solicitar } from '../services/api'
+import { opcoesPrimeVue } from './setupPrimeVue'
 
 const contatoBase = {
   id: 'contato-1',
@@ -15,9 +16,10 @@ const contatoBase = {
   paisTelefone: 'BR' as const,
 }
 
-describe('gestão de contatos e formulário', () => {
+describe('gestão de contatos e formulário (PrimeVue)', () => {
   it('reutiliza o formulário na edição e envia telefone canônico atualizado', async () => {
     const tela = mount(FormularioDeContato, {
+      ...opcoesPrimeVue,
       props: { inicial: contatoBase, erros: {}, salvando: false },
     })
     const inputTel = tela.get('#telefone')
@@ -32,6 +34,7 @@ describe('gestão de contatos e formulário', () => {
 
   it('preserva valores digitados ao apresentar conflito de e-mail', async () => {
     const tela = mount(FormularioDeContato, {
+      ...opcoesPrimeVue,
       props: { inicial: contatoBase, erros: {}, salvando: false },
     })
     await tela.get('#nome').setValue('Ana Santos')
@@ -42,7 +45,10 @@ describe('gestão de contatos e formulário', () => {
   })
 
   it('exibe telefone mascarado na lista, iniciais e emite eventos editar/excluir', async () => {
-    const tela = mount(ListaDeContatos, { props: { contatos: [contatoBase] } })
+    const tela = mount(ListaDeContatos, {
+      ...opcoesPrimeVue,
+      props: { contatos: [contatoBase] },
+    })
     expect(tela.get('.iniciais').text()).toBe('AL')
     expect(tela.get('.telefone').text()).toBe('+55 (19) 99999-9999')
     expect(tela.get('.telefone').attributes('href')).toBe('tel:+5519999999999')
@@ -73,6 +79,7 @@ describe('gestão de contatos e formulário', () => {
 
   it('emite busca e limpeza na barra de busca', async () => {
     const tela = mount(BarraDeBuscaContatos, {
+      ...opcoesPrimeVue,
       props: { modelValue: 'ana', carregando: false },
     })
     await tela.get('form').trigger('submit')

@@ -2,10 +2,12 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import ChatAjudaFlutuante from '../components/ajuda/ChatAjudaFlutuante.vue'
 import ChatAjudaPainel from '../components/ajuda/ChatAjudaPainel.vue'
+import { opcoesPrimeVue } from './setupPrimeVue'
 
-describe('widget de chat flutuante de ajuda', () => {
+describe('widget de chat flutuante de ajuda (PrimeVue)', () => {
   it('abre e fecha o painel a partir da bolha flutuante', async () => {
     const tela = mount(ChatAjudaFlutuante, {
+      ...opcoesPrimeVue,
       props: { conectado: true, contexto: 'contatos' },
     })
     const bolha = tela.get('button.chat-bolha')
@@ -18,6 +20,7 @@ describe('widget de chat flutuante de ajuda', () => {
 
   it('remove mensagens bloqueantes antigas e oferece sugestões contextuais', async () => {
     const painel = mount(ChatAjudaPainel, {
+      ...opcoesPrimeVue,
       props: { conectado: true, contexto: 'contatos' },
     })
     const texto = painel.text()
@@ -48,6 +51,7 @@ describe('widget de chat flutuante de ajuda', () => {
 
     try {
       const painel = mount(ChatAjudaPainel, {
+        ...opcoesPrimeVue,
         props: { conectado: true, contexto: 'contatos' },
       })
       const pergunta = 'Erro ao salvar ana@example.com com telefone (19) 99999-9999'
@@ -67,6 +71,7 @@ describe('widget de chat flutuante de ajuda', () => {
 
   it('emite ação assistida a partir das sugestões em contexto de acesso', async () => {
     const painel = mount(ChatAjudaPainel, {
+      ...opcoesPrimeVue,
       props: { conectado: false, contexto: 'acesso' },
     })
     await painel.get('button.chip-sugestao').trigger('click')

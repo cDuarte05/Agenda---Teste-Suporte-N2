@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import RecuperarSenha from '../components/auth/RecuperarSenha.vue'
 import { useTema } from '../composables/useTema'
+import { opcoesPrimeVue } from './setupPrimeVue'
 
-describe('tema escuro e fluxo de recuperação de senha', () => {
+describe('tema escuro e fluxo de recuperação de senha (PrimeVue)', () => {
   it('sincroniza classe tema-escuro e color-scheme no root e limpa ao sair', async () => {
     const { aplicarPreferencias, limparPreferencias } = useTema()
     aplicarPreferencias({ tema: 'escuro', papelDeParede: 'aurora', papelDeParedeId: null })
@@ -29,7 +30,7 @@ describe('tema escuro e fluxo de recuperação de senha', () => {
       .mockResolvedValueOnce(Response.json({ mensagem: 'Senha redefinida.' }))
 
     try {
-      const tela = mount(RecuperarSenha)
+      const tela = mount(RecuperarSenha, { ...opcoesPrimeVue })
       await tela.get('#recuperacao-email').setValue('ana@example.com')
       await tela.get('form').trigger('submit')
       await flushPromises()

@@ -1,62 +1,99 @@
-import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import Select from 'primevue/select'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import SeletorDdi from '../components/telefone/SeletorDdi.vue'
+import { configurarMatchMedia, opcoesPrimeVue } from './setupPrimeVue'
 
-function configurarViewport(movel: boolean) {
-  Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: vi.fn().mockImplementation((query: string) => ({
-      matches: movel && query.includes('640px'),
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  })
-}
-
-describe('SeletorDdi', () => {
+describe('SeletorDdi (PrimeVue)', () => {
   beforeEach(() => {
-    configurarViewport(false)
+    configurarMatchMedia(false)
+  })
+
+  afterEach(() => {
+    document.body.innerHTML = ''
   })
 
   it('abre popover em desktop, busca por DDI inequívoco e seleciona automaticamente', async () => {
-    const wrapper = mount(SeletorDdi, { props: { pais: 'BR' } })
+    const wrapper = mount(SeletorDdi, {
+      attachTo: document.body,
+      ...opcoesPrimeVue,
+      props: { pais: 'BR' },
+    })
+
     await wrapper.get('button[aria-haspopup="dialog"]').trigger('click')
-    const busca = wrapper.get('input[type="search"]')
-    await busca.setValue('351')
+    await flushPromises()
+
+    const busca = document.body.querySelector('input[type="search"]') as HTMLInputElement
+    expect(busca).not.toBeNull()
+    busca.value = '351'
+    busca.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+
     expect(wrapper.emitted('selecionar')).toEqual([['PT']])
+    wrapper.unmount()
   })
 
   it('mantém opções visíveis em DDI compartilhado (+1) sem auto-selecionar', async () => {
-    const wrapper = mount(SeletorDdi, { props: { pais: 'BR' } })
+    const wrapper = mount(SeletorDdi, {
+      attachTo: document.body,
+      ...opcoesPrimeVue,
+      props: { pais: 'BR' },
+    })
+
     await wrapper.get('button[aria-haspopup="dialog"]').trigger('click')
-    await wrapper.get('input[type="search"]').setValue('1')
+    await flushPromises()
+
+    const busca = document.body.querySelector('input[type="search"]') as HTMLInputElement
+    busca.value = '1'
+    busca.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+
     expect(wrapper.emitted('selecionar')).toBeUndefined()
-    const textoLista = wrapper.get('.lista-ddi').text()
+    const textoLista = document.body.querySelector('.lista-ddi')?.textContent ?? ''
     expect(textoLista).toContain('Estados Unidos')
     expect(textoLista).toContain('Canadá')
+    wrapper.unmount()
   })
 
-  it('busca país sem acento e ordena por DDI', async () => {
-    const wrapper = mount(SeletorDdi, { props: { pais: 'BR' } })
+  it('busca país sem acento e ordena por DDI usando PrimeVue Select', async () => {
+    const wrapper = mount(SeletorDdi, {
+      attachTo: document.body,
+      ...opcoesPrimeVue,
+      props: { pais: 'BR' },
+    })
+
     await wrapper.get('button[aria-haspopup="dialog"]').trigger('click')
-    await wrapper.get('select').setValue('ddi')
-    expect((wrapper.get('select').element as HTMLSelectElement).value).toBe('ddi')
-    await wrapper.get('input[type="search"]').setValue('japao')
-    expect(wrapper.get('.lista-ddi').text()).toContain('Japão')
+    await flushPromises()
+
+    wrapper.findComponent(Select).vm.$emit('update:modelValue', 'ddi')
+    await flushPromises()
+
+    const busca = document.body.querySelector('input[type="search"]') as HTMLInputElement
+    busca.value = 'japao'
+    busca.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+
+    expect(document.body.querySelector('.lista-ddi')?.textContent).toContain('Japão')
+    wrapper.unmount()
   })
 
   it('fecha com Escape e restaura foco ao botão disparador', async () => {
-    const wrapper = mount(SeletorDdi, { attachTo: document.body, props: { pais: 'BR' } })
+    const wrapper = mount(SeletorDdi, {
+      attachTo: document.body,
+      ...opcoesPrimeVue,
+      props: { pais: 'BR' },
+    })
+
     const gatilho = wrapper.get('button[aria-haspopup="dialog"]')
     await gatilho.trigger('click')
-    const dialog = wrapper.get('[role="dialog"]')
-    await dialog.trigger('keydown', { key: 'Escape' })
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    await flushPromises()
+
+    const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement
+    expect(dialog).not.toBeNull()
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+
+    expect(document.body.querySelector('.lista-ddi')).toBeNull()
     expect(document.activeElement).toBe(gatilho.element)
     wrapper.unmount()
   })

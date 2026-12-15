@@ -83,7 +83,7 @@ onMounted(() => executar(carregar))
         <form class="formulario" @submit.prevent="salvarPerfil">
           <div class="campo"><label for="perfil-nome">Nome</label><InputText id="perfil-nome" v-model="perfil.nome" required maxlength="120" /></div>
           <div class="campo"><label for="perfil-email">E-mail</label><InputText id="perfil-email" :model-value="perfil.email" readonly /></div>
-          <CampoTelefone id="perfil-telefone" v-model="telefone" seletor-embutido />
+          <CampoTelefone id="perfil-telefone" v-model="telefone" />
           <Button label="Salvar perfil" type="submit" :loading="ocupado" />
         </form>
         <SeletorDeImagem id="avatar-perfil" titulo="Foto de perfil" uso="avatar" :atual="perfil.avatarId"

@@ -5,7 +5,7 @@ import type { CountryCode } from 'libphonenumber-js'
 import SeletorDdi from './SeletorDdi.vue'
 import { apenasDigitos, formatarTelefone, limiteNacional, type NumeroDeTelefone } from './telefone'
 
-defineProps<{ id: string; erro?: string; desabilitado?: boolean; seletorEmbutido?: boolean }>()
+defineProps<{ id: string; erro?: string; desabilitado?: boolean }>()
 const numero = defineModel<NumeroDeTelefone>({ required: true })
 const visual = computed(() => formatarTelefone(numero.value))
 const limiteVisual = computed(() => formatarTelefone({
@@ -39,7 +39,7 @@ function editar(evento: Event) {
   <div class="campo">
     <label :for="id">Telefone</label>
     <div class="linha-telefone">
-      <SeletorDdi :pais="numero.paisIso" :desabilitado="desabilitado" :embutido="seletorEmbutido" @selecionar="trocarPais" />
+      <SeletorDdi :pais="numero.paisIso" :desabilitado="desabilitado" @selecionar="trocarPais" />
       <InputText :id="id" :model-value="visual" type="tel" inputmode="tel" autocomplete="tel-national"
         :maxlength="limiteVisual" :invalid="!!erro" :aria-describedby="erro ? id + '-erro' : undefined"
         :disabled="desabilitado" required @input="editar" />

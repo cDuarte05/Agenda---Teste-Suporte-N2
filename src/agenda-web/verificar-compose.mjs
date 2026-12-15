@@ -23,6 +23,23 @@ async function verificarLargura() {
   assert.ok(alturas.every(altura => altura >= 44 - 0.1), 'Controle menor que 44 px: ' + alturas.join(','))
 }
 
+async function verificarContraste(controle, pseudo = null) {
+  const contraste = await controle.evaluate((elemento, seletor) => {
+    const estilo = getComputedStyle(elemento, seletor)
+    const luminancia = (cor) => {
+      const canais = cor.match(/[\d.]+/g).slice(0, 3).map(n => {
+        const valor = Number(n) / 255
+        return valor <= 0.04045 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
+    }
+    const fundo = luminancia(estilo.backgroundColor)
+    const texto = luminancia(estilo.color)
+    return (Math.max(fundo, texto) + 0.05) / (Math.min(fundo, texto) + 0.05)
+  }, pseudo)
+  assert.ok(contraste >= 4.5, 'Contraste insuficiente: ' + contraste)
+}
+
 async function obterLink(destinatario) {
   for (let tentativa = 0; tentativa < 20; tentativa++) {
     const resposta = await fetch(caixa + '/api/v1/messages')
@@ -99,14 +116,13 @@ try {
   }
     await pagina.getByRole('button', { name: 'Editar Contato verificado' }).click()
     const seletorDesktop = pagina.getByRole('button', { name: /Selecionar DDI/ })
+    const salvar = pagina.getByRole('button', { name: 'Salvar contato' })
+    const posicaoOriginal = await salvar.evaluate(botao => botao.offsetTop)
     await seletorDesktop.click()
     const buscaDesktop = pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' })
-    const painelDoContato = pagina.getByRole('dialog', { name: 'Editar contato' })
-      .getByRole('region', { name: 'País e DDI' })
-    const caixaDoPainel = await painelDoContato.boundingBox()
-    const caixaDeSalvar = await pagina.getByRole('button', { name: 'Salvar contato' }).boundingBox()
-    assert.ok(caixaDoPainel && caixaDeSalvar && caixaDoPainel.y + caixaDoPainel.height <= caixaDeSalvar.y,
-      'A lista de DDI deve ficar dentro do formulário, acima dos botões.')
+    await pagina.getByRole('dialog', { name: 'País e DDI' }).waitFor()
+    assert.equal(await salvar.evaluate(botao => botao.offsetTop), posicaoOriginal,
+      'O pop-up deve abrir sem deslocar a ação de salvar.')
     await buscaDesktop.press('Escape')
     await buscaDesktop.waitFor({ state: 'hidden' })
     assert.equal(await seletorDesktop.evaluate(botao => document.activeElement === botao), true)
@@ -142,6 +158,14 @@ try {
     await pagina.locator('.tema-escuro').waitFor()
     await pagina.getByRole('button', { name: 'Contatos', exact: true }).click()
     await pagina.getByRole('button', { name: 'Editar Contato verificado' }).click()
+    await pagina.getByRole('button', { name: /Selecionar DDI/ }).click()
+    const ordem = pagina.getByLabel('Ordenar por')
+    await verificarContraste(ordem)
+    await ordem.selectOption('ddi')
+    assert.equal(await ordem.inputValue(), 'ddi')
+    await pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' }).press('Escape')
+    await pagina.getByRole('dialog', { name: 'País e DDI' }).waitFor({ state: 'hidden' })
+    await verificarContraste(pagina.getByLabel('Foto do contato (opcional)'), '::file-selector-button')
     await pagina.getByLabel('Foto do contato (opcional)').setInputFiles(arquivo)
     await pagina.locator('img[alt="Prévia"]').waitFor()
     await pagina.getByRole('button', { name: 'Salvar contato' }).click()
@@ -154,8 +178,13 @@ try {
     await pagina.getByText('Contato verificado', { exact: true }).waitFor()
     await pagina.getByRole('button', { name: 'Meu Perfil' }).click()
     assert.equal(await pagina.getByLabel('Nome', { exact: true }).inputValue(), 'Perfil verificado')
+    await verificarContraste(pagina.getByLabel('Tema', { exact: true }))
+    await verificarContraste(pagina.getByLabel('Papel de parede', { exact: true }))
     await pagina.setViewportSize({ width: 375, height: 800 })
     await verificarLargura()
+    await pagina.getByRole('button', { name: /Selecionar DDI/ }).click()
+    await verificarContraste(pagina.getByLabel('Ordenar por'))
+    await pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' }).press('Escape')
     await pagina.getByLabel('Senha atual', { exact: true }).fill(senha)
     await pagina.getByLabel('Nova senha', { exact: true }).fill(senhaAtualizada)
     await pagina.getByRole('button', { name: 'Alterar senha' }).click()

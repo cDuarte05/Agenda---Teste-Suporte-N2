@@ -36,7 +36,7 @@ const campos = [
         {{ erros[campo.nome].join(' ') }}
       </small>
     </div>
-    <CampoTelefone id="telefone" v-model="telefone" :erro="erros.telefone?.join(' ')" :desabilitado="salvando" seletor-embutido />
+    <CampoTelefone id="telefone" v-model="telefone" :erro="erros.telefone?.join(' ')" :desabilitado="salvando" />
     <SeletorDeImagem id="avatar-contato" titulo="Foto do contato (opcional)" uso="avatar" :atual="inicial?.avatarId"
       :desabilitado="salvando" @selecionar="arquivo => emitir('imagem', arquivo)" @remover="emitir('imagem', null)"
       @processar="valor => preparandoFoto = valor" />

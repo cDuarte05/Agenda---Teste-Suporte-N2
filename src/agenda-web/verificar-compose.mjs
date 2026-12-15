@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { setTimeout as esperar } from 'node:timers/promises'
+import { chromium } from 'playwright-core'
+
+const endereco = process.env.AGENDA_URL ?? 'http://localhost:8080'
+const caixa = process.env.MAILPIT_URL ?? 'http://localhost:8025'
+const email = 'verificacao-' + randomUUID() + '@example.com'
+const senha = 'Agenda-Verificada!123'
+const navegador = await chromium.launch(process.env.CHROME_LOCAL ? { channel: 'chrome' } : {})
+const pagina = await navegador.newPage({ viewport: { width: 375, height: 800 } })
+
+async function verificarLargura() {
+  assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const alturas = await pagina.locator('button:visible, input:visible, select:visible').evaluateAll(
+    elementos => elementos.map(elemento => elemento.getBoundingClientRect().height),
+  )
+  assert.ok(alturas.every(altura => altura >= 44 - 0.1), 'Controle menor que 44 px: ' + alturas.join(','))
+}
+
+async function obterLink(destinatario) {
+  for (let tentativa = 0; tentativa < 20; tentativa++) {
+    const resposta = await fetch(caixa + '/api/v1/messages')
+    const resultado = await resposta.json()
+    const resumo = resultado.messages?.find(mensagem => mensagem.To.some(contato => contato.Address === destinatario))
+    if (resumo) {
+      const mensagem = await (await fetch(caixa + '/api/v1/message/' + resumo.ID)).json()
+      const link = mensagem.Text.match(/https?:\/\/[^\s]+#token=[\w-]+/)?.[0]
+      assert.ok(link, 'O link precisa estar presente no e-mail enviado por SMTP.')
+      return link
+    }
+    await esperar(500)
+  }
+  throw new Error('Mensagem de cadastro não encontrada na caixa SMTP.')
+}
+
+try {
+  await pagina.goto(endereco)
+  assert.equal(await pagina.title(), 'Agenda telefônica')
+  await pagina.getByRole('button', { name: 'Criar conta' }).click()
+  await verificarLargura()
+  await pagina.getByLabel('E-mail', { exact: true }).fill(email)
+  await pagina.getByRole('button', { name: 'Enviar link de verificação' }).click()
+  await pagina.getByLabel('Código de verificação').waitFor()
+  const link = await obterLink(email)
+  await pagina.goto(link)
+  await pagina.getByLabel('E-mail verificado').waitFor()
+  assert.equal(await pagina.getByLabel('E-mail verificado').inputValue(), email)
+  assert.equal(await pagina.getByLabel('E-mail verificado').getAttribute('readonly'), '')
+  assert.equal(new URL(pagina.url()).hash, '')
+  await pagina.getByLabel('Nome', { exact: true }).fill('Pessoa de teste')
+  await pagina.getByLabel('Senha', { exact: true }).fill(senha)
+  await pagina.getByRole('button', { name: /Selecionar DDI/ }).click()
+  const busca = pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' })
+  await busca.fill('1')
+  await pagina.getByRole('button', { name: /Canadá/ }).waitFor()
+  await pagina.getByRole('button', { name: /Estados Unidos/ }).waitFor()
+  await busca.fill('351')
+  await pagina.getByRole('button', { name: /Selecionar DDI. Atual: Portugal/ }).waitFor()
+  await verificarLargura()
+  await pagina.getByRole('button', { name: 'Portugal +351' }).click()
+  await pagina.getByLabel('Telefone', { exact: true }).fill('912a345678')
+  assert.doesNotMatch(await pagina.getByLabel('Telefone', { exact: true }).inputValue(), /[a-z]/i)
+  await pagina.getByRole('button', { name: 'Concluir cadastro' }).click()
+  await pagina.getByText('Conta criada. Entre com sua senha.').waitFor()
+  await pagina.getByLabel('Senha').fill(senha)
+  await pagina.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await pagina.getByRole('button', { name: 'Novo contato' }).click()
+  await pagina.getByLabel('Nome', { exact: true }).fill('Contato verificado')
+  await pagina.getByLabel('E-mail', { exact: true }).fill('contato@example.com')
+  await pagina.getByLabel('Telefone', { exact: true }).fill('1134567890')
+  assert.equal(await pagina.getByLabel('Telefone', { exact: true }).inputValue(), '(11) 3456-7890')
+  await pagina.getByLabel('Telefone', { exact: true }).fill('11987654321')
+  assert.equal(await pagina.getByLabel('Telefone', { exact: true }).inputValue(), '(11) 98765-4321')
+  await pagina.getByRole('button', { name: 'Salvar contato' }).click()
+  await pagina.getByText('Contato verificado', { exact: true }).waitFor()
+  for (const width of [360, 375, 430, 1024]) {
+    await pagina.setViewportSize({ width, height: 800 })
+    await verificarLargura()
+  }
+  await pagina.getByRole('button', { name: 'Editar Contato verificado' }).click()
+  await pagina.getByRole('button', { name: /Selecionar DDI/ }).click()
+  await pagina.getByRole('searchbox', { name: 'Buscar país ou DDI' }).fill('portugal')
+  await pagina.getByRole('button', { name: 'Portugal +351' }).click()
+  await pagina.getByLabel('Telefone', { exact: true }).fill('912345678')
+  await pagina.getByRole('button', { name: 'Salvar contato' }).click()
+  await pagina.getByRole('link', { name: '+351912345678' }).waitFor()
+
+  const segundoEmail = 'codigo-' + randomUUID() + '@example.com'
+  await pagina.getByRole('button', { name: 'Sair' }).click()
+  await pagina.getByRole('button', { name: 'Criar conta' }).click()
+  await pagina.getByLabel('E-mail', { exact: true }).fill(segundoEmail)
+  await pagina.getByRole('button', { name: 'Enviar link de verificação' }).click()
+  const segundoLink = await obterLink(segundoEmail)
+  const token = new URLSearchParams(new URL(segundoLink).hash.slice(1)).get('token')
+  await pagina.getByLabel('Código de verificação').fill(token)
+  await pagina.getByRole('button', { name: 'Verificar e-mail' }).click()
+  assert.equal(await pagina.getByLabel('E-mail verificado').inputValue(), segundoEmail)
+  console.log('Compose verificado: SMTP, link, código manual, cadastro, login, DDI, máscaras e layout.')
+} finally {
+  await navegador.close()
+}

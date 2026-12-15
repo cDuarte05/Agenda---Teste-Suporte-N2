@@ -5,11 +5,18 @@ import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import AcessoDaAgenda from './AcessoDaAgenda.vue'
+import CadastroDaAgenda from './CadastroDaAgenda.vue'
+import CabecalhoDaAplicacao from './CabecalhoDaAplicacao.vue'
 import FormularioDeContato from './FormularioDeContato.vue'
 import TabelaDeContatos from './TabelaDeContatos.vue'
 import { ErroDaApi, solicitar, type Contato, type DadosContato, type Pagina } from './api'
 
-const estado = ref<'iniciando' | 'acesso' | 'agenda'>('iniciando')
+const endereco = new URL(window.location.href)
+const verificarCadastro = endereco.searchParams.get('cadastro') === 'verificar'
+const tokenDoCadastro = ref(new URLSearchParams(endereco.hash.slice(1)).get('token') ?? undefined)
+if (verificarCadastro) window.history.replaceState(null, '', endereco.pathname)
+const emailCadastrado = ref('')
+const estado = ref<'iniciando' | 'acesso' | 'agenda' | 'cadastro'>(verificarCadastro ? 'cadastro' : 'iniciando')
 const pagina = ref<Pagina>({ itens: [], pagina: 1, tamanho: 10, total: 0 })
 const busca = ref('')
 const termoAplicado = ref('')
@@ -127,17 +134,22 @@ async function sair() {
   }
 }
 
-onMounted(() => carregar())
+function voltarParaAcesso(email = '') {
+  tokenDoCadastro.value = undefined
+  emailCadastrado.value = email
+  estado.value = 'acesso'
+}
+
+onMounted(() => { if (!verificarCadastro) void carregar() })
 </script>
 
 <template>
-  <header class="cabecalho">
-    <div class="largura barra"><span class="marca">Agenda <strong>N2</strong></span>
-      <Button v-if="estado === 'agenda'" label="Sair" severity="secondary" text @click="sair" />
-    </div>
-  </header>
+  <CabecalhoDaAplicacao :conectado="estado === 'agenda'" @sair="sair" />
   <main class="largura">
-    <AcessoDaAgenda v-if="estado === 'acesso'" @entrou="carregar()" />
+    <AcessoDaAgenda v-if="estado === 'acesso'" :email-inicial="emailCadastrado" @entrou="carregar()"
+      @cadastrar="estado = 'cadastro'" />
+    <CadastroDaAgenda v-else-if="estado === 'cadastro'" :token-inicial="tokenDoCadastro"
+      @voltar="voltarParaAcesso()" @concluiu="voltarParaAcesso" />
     <p v-else-if="estado === 'iniciando' && carregando" role="status">Carregando agenda…</p>
     <Message v-if="mensagem" severity="error">{{ mensagem }} <Button label="Tentar novamente" text @click="carregar()" /></Message>
     <template v-if="estado === 'agenda'">

@@ -13,7 +13,7 @@ describe('formulário de contato', () => {
     expect((tela.get('#nome').element as HTMLInputElement).value).toBe(dados.nome)
     await tela.get('#telefone').setValue('(11) 3456-7890')
     await tela.get('form').trigger('submit')
-    expect(tela.emitted('salvar')).toEqual([[{ ...dados, telefone: '(11) 3456-7890' }]])
+    expect(tela.emitted('salvar')).toEqual([[{ ...dados, telefone: '+551134567890', paisTelefone: 'BR' }]])
   })
 
   it('preserva os valores ao apresentar um conflito no e-mail', async () => {

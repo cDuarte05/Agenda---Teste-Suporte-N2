@@ -1,7 +1,10 @@
+import type { CountryCode } from 'libphonenumber-js'
+
 export interface DadosContato {
   nome: string
   email: string
   telefone: string
+  paisTelefone?: CountryCode
 }
 
 export interface Contato extends DadosContato {

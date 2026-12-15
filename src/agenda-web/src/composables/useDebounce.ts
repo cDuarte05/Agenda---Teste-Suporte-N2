@@ -1,4 +1,4 @@
-import { onUnmounted, ref, watch, type Ref } from 'vue'
+import { getCurrentScope, onScopeDispose, ref, watch, type Ref } from 'vue'
 
 export function useDebounce<T>(fonte: Ref<T>, atrasoMs = 250): Ref<T> {
   const debounced = ref(fonte.value) as Ref<T>
@@ -11,9 +11,11 @@ export function useDebounce<T>(fonte: Ref<T>, atrasoMs = 250): Ref<T> {
     }, atrasoMs)
   })
 
-  onUnmounted(() => {
-    if (timer) clearTimeout(timer)
-  })
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      if (timer) clearTimeout(timer)
+    })
+  }
 
   return debounced
 }

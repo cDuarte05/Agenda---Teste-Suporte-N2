@@ -13,7 +13,7 @@
 - **Autenticação:** Suporte a login com conta de e-mail.
 - **Fluxo de Registro via Link de E-mail:**
   1. **Solicitação:** O usuário insere o endereço de e-mail na tela de registro e submete.
-  2. **Disparo:** O backend/provedor de autenticação gera um token de verificação único, com tempo de expiração definido, e envia um link de confirmação para o e-mail informado apontando para a URL da aplicação (`http://localhost:<PORTA>` no ambiente local).
+  2. **Disparo:** O backend gera um token de verificação único, com tempo de expiração definido, e envia um link de confirmação para o e-mail informado apontando para a URL da aplicação (`http://localhost:<PORTA>` no ambiente local).
   3. **Validação e Preenchimento:** Ao acessar o link enviado (ou inserir o token/código no campo de verificação da tela de registro), o sistema valida o token, bloqueia o campo de e-mail como verificado e libera os demais campos do formulário de cadastro (nome, senha e telefone com DDI) para persistência definitiva do usuário.
 
 ## 3. Componente de Telefone: Seletor de DDI e Máscara
@@ -29,53 +29,79 @@
     - **Brasil (`+55`):** `(99) 99999-9999` para 11 dígitos e `(99) 9999-9999` para 10 dígitos.
     - **Internacional:** Máscara compatível com o padrão do país selecionado e limitação de comprimento máximo (`maxLength`).
 
-## 4. Critérios de Aceitação
+## 4. Critérios de Aceitação (Fases 1 a 4 — Sincronizados)
 
-- [ ] Título "Agenda telefônica" aplicado em toda a aplicação.
-- [ ] Layout validado em largura `375px` sem quebra de elementos.
-- [ ] Fluxo completo de registro: envio do link por e-mail → validação do token/link → liberação e envio do formulário final.
-- [ ] Seletor de DDI funcional tanto pela digitação do código quanto pela rolagem da lista.
-- [ ] Máscara de telefone aplicada em tempo real sem permitir caracteres alfabéticos.
-
+- [x] Título "Agenda telefônica" aplicado em toda a aplicação (`5bd70cb`, `6aa1199`).
+- [x] Layout validado em largura `360px`, `375px` e `430px` sem quebra de elementos (`dbe0cec`, `425205d`).
+- [x] Fluxo completo de registro: envio do link por e-mail → validação do token/link → liberação e envio do formulário final (`17ec398`, `6aa1199`).
+- [x] Seletor de DDI funcional tanto pela digitação do código quanto pela rolagem da lista (`6aa1199`, `7a0e2fc`).
+- [x] Máscara de telefone aplicada em tempo real sem permitir caracteres alfabéticos (`6aa1199`).
 
 ## 5. Persistência de Contatos Vinculada à Conta do Usuário
-- **Isolamento por Usuário:** Cada contato cadastrado deve possuir vínculo obrigatório (`userId`) com o usuário autenticado no banco de dados.
-- **Ciclo de Sessão:** Ao realizar logout e efetuar login novamente com a mesma conta, a aplicação deve consultar a API autenticada e restaurar integralmente os contatos pertencentes àquele usuário.
+
+- **Isolamento por Usuário:** Cada contato cadastrado possui vínculo obrigatório (`ProprietarioId`) com o usuário autenticado no banco de dados.
+- **Ciclo de Sessão:** Ao realizar logout e efetuar login novamente com a mesma conta, a aplicação consulta a API autenticada e restaura integralmente os contatos pertencentes àquele usuário.
 
 ## 6. Aba "Meu Perfil" e Otimização de Imagens (Avatares)
-- **Navegação Principal:** Adicionar uma aba/seção **"Meu Perfil"** na interface principal (barra inferior no mobile / menu lateral no desktop).
-- **Edição de Perfil:** Permitir ao usuário visualizar e atualizar seus dados cadastrais (nome, telefone com DDI/máscara, senha e foto de perfil).
+
+- **Navegação Principal:** Aba **"Meu Perfil"** na interface principal (barra inferior no mobile / menu lateral no desktop).
+- **Edição de Perfil:** Visualizar e atualizar dados cadastrais (nome, telefone com DDI/máscara, senha e foto de perfil).
 - **Foto de Perfil nos Contatos (Com Compressão):**
-  - Permitir upload de imagem ao criar ou editar um contato.
-  - **Otimização Obrigatória:** Redimensionar e comprimir a imagem no cliente (via HTML5 `<canvas>` antes do envio) para no máximo `256x256px` em formato **WebP** ou **JPEG** (`qualidade 0.75`, limite aproximado de `50 KB`), evitando sobrecarga no banco e lentidão na listagem.
+  - Upload de imagem ao criar ou editar um contato.
+  - Redimensionamento e compressão obrigatórios no cliente (via HTML5 `<canvas>` antes do envio) para no máximo `256x256px` em formato **WebP** ou **JPEG** (`~50 KB`), evitando sobrecarga no banco e lentidão na listagem.
   - Exibir avatar com iniciais do nome quando o contato não possuir foto.
 
 ## 7. Personalização Visual e Papéis de Parede
-- **Temas e Fundo da Agenda:** Adicionar nas configurações/perfil a opção de personalizar o visual da agenda:
-  - Seletor de **Papéis de Parede predefinidos** (gradientes suaves, padrões minimalistas ou cores sólidas) + opção de upload de **imagem de fundo personalizada** (comprimida via canvas para no máximo `1280px` e `~150 KB`, com camada de contraste legível sobre o fundo para manter a leitura clara dos cards de contatos).
-  - Persistência da escolha de tema/papel de parede vinculada ao perfil do usuário no banco de dados.
+
+- Seletor de **Papéis de Parede predefinidos** (`padrao`, `aurora`, `areia`, `trama`) + upload de **imagem de fundo personalizada** (comprimida via canvas para no máximo `1280px` e `~150 KB`, com camada de contraste legível sobre o fundo para manter a leitura clara dos cards de contatos).
+- Persistência da escolha de tema/papel de parede vinculada ao perfil do usuário no banco de dados.
 
 ## 8. Entrega Real de E-mail Transacional (Localhost e Produção Pública)
-- **Requisito de Negócio:** Qualquer usuário que acessar a aplicação publicada deve conseguir cadastrar seu próprio e-mail e receber o link de verificação diretamente em sua caixa de entrada real, sem depender de configurações locais do cliente.
-- **Produção no Railway:** Enviar links pela API transacional do Brevo via HTTPS. Configurar no servidor `EMAIL_TRANSPORTE=brevo`, `BREVO_API_KEY`, `BREVO_FROM` com remetente verificado e `APP_BASE_URL` com a origem pública HTTPS.
-- **Desenvolvimento e testes locais:** Usar MailKit via SMTP com Mailpit no Docker Compose. Para um SMTP real em ambiente compatível, configurar `EMAIL_TRANSPORTE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURITY` e `APP_BASE_URL`.
+
+- **Produção no Railway:** Envio pela API transacional do Brevo (`EMAIL_TRANSPORTE=brevo`) ou Resend (`EMAIL_TRANSPORTE=resend`) via HTTPS.
+- **Desenvolvimento e testes locais:** MailKit via SMTP com Mailpit no Docker Compose (`EMAIL_TRANSPORTE=smtp`).
 
 ## 9. Máscara na Exibição de Contatos
 
-- Aplicar um formatador compartilhado de telefone na lista, nos detalhes quando disponíveis e na edição dos contatos existentes.
-- Mostrar o DDI e a máscara do país na leitura, como `+55 (19) 99999-9999`. Preservar os dígitos armazenados e o número canônico usado no link de chamada.
+- Formatador compartilhado de telefone na lista, nos detalhes e na edição (`+55 (19) 99999-9999`), preservando dígitos armazenados e número canônico no link `tel:`.
 
-## 10. Critérios de Aceitação
-- [ ] Título "Agenda telefônica" aplicado em toda a aplicação.
-- [ ] Layout validado em `375px` sem rolagem horizontal.
-- [ ] Envio real do link de registro pela API HTTPS do Brevo no Railway, validado em uma caixa externa. Envio SMTP com MailKit e Mailpit validado no Docker Compose.
-- [ ] Validação do link/token liberando o preenchimento completo do cadastro.
-- [ ] Seletor de DDI permitindo digitar o código ou rolar a lista, com máscara aplicada tanto no input quanto nos contatos já cadastrados.
-- [ ] Logout seguido de novo login carregando todos os contatos e preferências salvos daquela conta.
-- [ ] Aba "Meu Perfil" funcional e upload de avatar/wallpaper comprimidos sem degradar a performance.
+## 10. Critérios de Aceitação (Fases 5 a 11 — Sincronizados)
 
-## 11. Ajuda de suporte N2 e cadastro assistido
+- [x] Envio real do link de registro pela API HTTPS do Brevo no Railway e SMTP com MailKit + Mailpit no Docker Compose (`1a887b7`, `efd66a1`, `a47b7f6`, `98441ca`).
+- [x] Suporte a PostgreSQL/Supabase e `Location` pública HTTPS (`6bcb61c`, `5626675`, `b99f016`).
+- [x] Logout seguido de novo login carregando todos os contatos e preferências salvos daquela conta (`1a447ac`, `7ae99fc`, `d598acf`).
+- [x] Aba "Meu Perfil" funcional e upload de avatar/wallpaper comprimidos sem degradar a performance (`1a447ac`, `4ae6311`).
+- [x] Ajuda N2 com base Markdown + síntese Groq opcional + cadastro de contato por frase (`fc4e042`, `44db59d`, `9a14d2f`).
 
-- Na agenda autenticada, permitir a consulta à base Markdown por sintomas ou código de erro. Exibir os trechos usados como fontes e orientar a reformulação quando faltarem evidências.
-- Usar um cliente HTTP em .NET para sintetizar respostas pela Groq quando configurada. Validar os identificadores de fonte no backend e preservar a busca local quando a síntese estiver indisponível.
-- Em **Novo contato**, permitir extrair nome, e-mail e telefone de uma frase na API .NET e preencher o formulário para revisão. A persistência depende do botão **Salvar contato** e passa pelo CRUD existente.
+## 11. Ajuda de Suporte N2 e Cadastro Assistido
+
+- Na agenda autenticada, permitir consulta à base Markdown por sintomas ou código de erro, exibindo os trechos usados como fontes.
+- Usar cliente HTTP em .NET para sintetizar respostas pela Groq quando configurada, validando IDs de fonte no backend e preservando busca local como fallback.
+- Em **Novo contato**, extrair nome, e-mail e telefone de uma frase na API .NET para revisão antes de salvar.
+
+---
+
+## 12. Refatoração Estrutural de Front-end (Vue) & UI/UX (Preservando o Backend)
+
+- **Preservação Integral do Backend:** Manter intactos todos os controllers, serviços, banco de dados, migrations e contratos de API existentes (`9a14d2f`), adicionando apenas um controller pontual e autocontido para o fluxo de **"Esqueci a senha"**.
+- **Leveza e Performance Máxima:**
+  - Remover bibliotecas de UI pesadas (PrimeVue e temas externos) e usar componentes Vue 3 nativos com CSS modular leve e transições apenas em `transform` e `opacity`.
+  - Compressão obrigatória no cliente (`<canvas>`): avatares até `256x256px` (`<= 50 KB`) e papéis de parede até `1280px` (`<= 150 KB`).
+  - Busca instantânea com debounce (`250ms`), paginação e `defineAsyncComponent` (lazy loading) para modais, perfil e chat.
+- **Coerência Total no Tema Escuro:**
+  - `color-scheme: dark` no tema escuro e estilização completa de `<input>`, `<textarea>`, `<select>`, `<option>`, `<optgroup>`, dropdowns, bottom sheets, modais, placeholders, bordas, foco e barras de rolagem (`scrollbar-color`).
+  - Camada sutil de contraste (`backdrop-filter: blur(8px)` + overlay calibrado) sobre todos os papéis de parede.
+- **Fluxo "Esqueci a senha":** Telas de solicitação por e-mail, validação de link/código (`/?recuperar=redefinir#token=...`) e redefinição de senha conectadas à API.
+- **Widget de Chat Flutuante de Ajuda (Estilo IFConnect):**
+  - Bolha flutuante discreta e acessível abrindo painel modular em Vue (`ChatAjudaFlutuante`, `ChatAjudaCabecalho`, `ChatAjudaMensagens`, `ChatAjudaSugestoes`, `ChatAjudaEntrada`).
+  - Remoção completa da mensagem bloqueante antiga (`"Descreva o problema sem endereços, telefones ou credenciais."`) e do exemplo sem contexto (`"Ex. Meu link de cadastro expirou"`), oferecendo sugestões rápidas reais da agenda e fluxo assistido.
+
+## 13. Critérios de Aceitação da Refatoração Front-end
+
+- [ ] Backend original e 35 testes existentes preservados integralmente (adição apenas do endpoint pontual de recuperação de senha).
+- [ ] Frontend sem PrimeVue, bundle leve, Mobile-First (`360px`–`430px`, alvos `>= 44px`, zero scroll horizontal, `inputMode="tel"`), busca com debounce e lazy loading.
+- [ ] Coerência absoluta no tema escuro em todos os controles (`<select>`, `<option>`, `<input>`, `<textarea>`, modais, bottom sheets, scrollbars) e camada de contraste legível sobre papéis de parede.
+- [ ] Seletor de DDI (digitação e rolagem) + máscara em tempo real e na listagem de contatos (`+55 (19) 99999-9999`).
+- [ ] Aba "Meu Perfil" e compressão `<canvas>` (`<= 256px / 50 KB` e `<= 1280px / 150 KB`) funcionais.
+- [ ] Fluxo completo de "Esqueci a senha" e widget de chat flutuante componentizado em Vue sem mensagens bloqueantes antigas.
+- [ ] Testes automatizados de frontend (Vitest) cobrindo máscara/DDI, contatos, tema, recuperação e chat, além de documentação completa (`README.md`, `docs/ARCHITECTURE.md`, `docs/UX-DESIGN.md`).

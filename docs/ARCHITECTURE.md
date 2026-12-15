@@ -51,13 +51,13 @@ flowchart LR
 
 ## Integração com o Backend Existente
 
-Todos os contratos, entidades, migrations e serviços do backend original (`9a14d2f`) foram preservados intactos:
+Os principais contratos públicos são estes. Veja também a [arquitetura e seus pontos de entrada no código](arquitetura.md).
 
 | Grupo | Rotas | Contrato e Segurança |
 |---|---|---|
-| Sessão | `GET /api/sessao/token`, `POST /api/sessao/entrar`, `POST /api/sessao/sair` | Cookie HttpOnly `SameSite=Strict` + `X-CSRF-TOKEN` obrigatório em POST/PUT/DELETE. |
+| Sessão | `GET /api/sessao/token`, `POST /api/sessao/entrar`, `POST /api/sessao/sair` | JWT em cookie HttpOnly com antiforgery para mutações. Bearer disponível para clientes da API. |
 | Cadastro | `POST /api/cadastro/solicitacoes`, `/verificacoes`, `/conclusoes` | Token SHA-256 em `RegistroPendente` (30 min), cookie temporário de conclusão e entrega via MailKit/Brevo/Resend. |
-| Recuperação de Senha (adição pontual) | `POST /api/recuperacao-senha/solicitacoes`, `/validacoes`, `/redefinicoes` | `RecuperacaoDeSenhaController` autocontido com `IDataProtectionProvider` (30 min) vinculado ao `SecurityStamp` do Identity para uso único. |
+| Recuperação de Senha (adição pontual) | `POST /api/recuperacao-senha/solicitacoes`, `/validacoes`, `/redefinicoes` | `RecuperacaoDeSenhaController` com token de 15 minutos, hash persistido, confirmação FluentValidation e consumo transacional. |
 | Contatos | `GET/POST /api/contatos`, `GET/PUT/DELETE /api/contatos/{id}`, `POST /api/contatos/rascunhos` | CQRS no código (`ComandosDeContatos` + `ConsultasDeContatos`), `FluentValidation`, isolamento por `ProprietarioId`. |
 | Perfil e Mídias | `GET/PUT /api/perfil`, `PUT /api/perfil/senha`, `GET/PUT /api/perfil/preferencias`, `GET /api/midias/{id}`, `PUT/DELETE /api/perfil/avatar`, `/api/perfil/papel-de-parede`, `/api/contatos/{id}/avatar` | Validação de imagem binária via `SkiaSharp` e controle de propriedade por `UsuarioId`. |
-| Suporte N2 | `POST /api/ajuda/consultas` | Busca textual nos artigos `docs/suporte/kb-*.md` com síntese opcional Groq. |
+| Suporte N2 | `POST /api/ajuda/consultas` | Busca textual ou híbrida com Gemini e síntese opcional via Groq, com fontes validadas. |

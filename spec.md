@@ -105,7 +105,7 @@
 
 - **Backend .NET.** Usar Controllers, Services, Repositories, Interfaces e DI nativa. Aplicar CQRS com EF Core nos Commands e Dapper nas Queries. Centralizar regras no domínio/aplicação, validar Commands e DTOs com FluentValidation e usar AutoMapper para mapeamento de objetos.
 - **Segurança e documentação.** Autenticar com JWT, usar o hash de senhas do Identity e proteger operações privadas com isolamento por `userId`. Documentar rotas, payloads, respostas e autenticação `Authorization: Bearer <token>` em Swagger/OpenAPI.
-- **Mensageria.** Enfileirar os e-mails de verificação e recuperação com RabbitMQ e processá-los em um Worker/Consumer com retentativas e tratamento de falhas. Enviar por MailKit/SMTP em ambientes compatíveis, com Mailpit no Compose, e pelo adaptador Brevo HTTPS no Railway, conforme a seção 8.
+- **Mensageria.** Enfileirar os e-mails de verificação e recuperação com RabbitMQ e processá-los em um Worker com retentativas e tratamento de falhas. O aceite integrado usa MailKit e Mailpit no Compose. A agenda publicada usa envio direto pelo adaptador Brevo HTTPS, conforme a seção 8. A ativação da fila no Railway depende do provisionamento descrito em tasks.md.
 - **Frontend Vue.** Manter componentes separados para widget de ajuda, DDI e máscara, contatos, Meu Perfil, papel de parede e fluxos de autenticação.
 - **Testes.** Usar xUnit com Moq e FluentAssertions para cobrir regras, handlers, validadores, serviços e isolamento. Usar Vitest e Vue Test Utils para máscara/DDI, formulários e widget de ajuda.
 - **Containers.** Manter build multi-stage em Dockerfile e orquestrar API, frontend, banco e RabbitMQ no `docker-compose.yml`, incluindo Worker e caixa de e-mail de teste. A demonstração em Compose deve funcionar sem chaves de SaaS.

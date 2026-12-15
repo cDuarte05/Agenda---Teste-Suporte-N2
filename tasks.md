@@ -38,4 +38,4 @@
 - [x] T42 · Completar o RAG com índice Gemini versionado, fusão de rankings e recuperação textual sem chaves.
 - [x] T43 · Validar códigos exatos, corpus, privacidade, fallback, persistência do índice e adaptação HTTP com provedores simulados.
 - [x] T44 · Medir Recall@3 com Gemini real. Busca textual 9/12, busca híbrida 12/12 no repertório de avaliação.
-- [ ] T45 · Avaliar a cota e habilitar o Gemini como segredo do backend na publicação.
+- [x] T45 · Validar Gemini e Groq na publicação. A API autenticada retornou recuperação híbrida e os artigos KB-004 e KB-007. Monitorar a cota pelo painel do provedor.

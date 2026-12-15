@@ -17,7 +17,7 @@ A tabela define como verificar cada requisito do recrutador.
 | Autenticação | Verificar 401 sem sessão, antiforgery na escrita e isolamento entre duas contas. |
 | Testes frontend | Vitest e Vue Test Utils cobrindo formulário, confirmação e estados de erro. |
 | Dockerfile | Executar Compose em clone limpo, anotar tempo de início e verificar persistência após reinício. |
-| RabbitMQ | Quando implementado, cadastrar com broker indisponível e verificar entrega única após recuperação. |
+| RabbitMQ | Solicitar com o broker indisponível e conferir a entrega após iniciar RabbitMQ e Worker. |
 | Suporte N2 | Reproduzir e diagnosticar 409 com o procedimento KB-001. |
 
 ## Resultado da revisão
@@ -25,14 +25,15 @@ A tabela define como verificar cada requisito do recrutador.
 | Escopo | Situação |
 |---|---|
 | CRUD .NET e Vue, regras de negócio, padrões, EF Core, FluentValidation, Swagger e componentes | Implementados. A API usa .NET 10 e a interface usa Vue 3 e PrimeVue. |
-| Testes | 35 testes de backend e 4 de frontend passaram. O Coverlet reportou 62,5% de linhas e 48,3% de ramos na API. O build do frontend passou. |
-| Diferenciais | CQRS, autenticação e isolamento por usuário, testes de frontend e Dockerfile implementados. RabbitMQ segue opcional. |
+| Testes | 45 testes de backend e 22 de frontend passaram. O Coverlet reportou 60,13% de linhas e 50,47% de ramos na API. O build do frontend passou. A avaliação optativa com Gemini real foi executada separadamente. |
+| Diferenciais | CQRS com EF Core e Dapper, JWT e isolamento, testes de frontend, Dockerfile multi-stage e RabbitMQ com Worker no Compose. A recuperação da fila foi verificada após indisponibilidade. |
 | Spec §§ 1, 3 e 9 | Título, layout responsivo, pop-up de DDI, busca, máscaras e formatação na lista implementados. O roteiro automatizado mede larguras de 360 a 1024 px. O roteiro passou no clone limpo e no GitHub Actions. Códigos compartilhados, como `+1`, exibem as opções para escolha. |
 | Spec §§ 2 e 8 | Cadastro e novo login confirmados pelo responsável no ambiente publicado. Após ajustar o Brevo, o novo envio chegou ao Gmail e liberou o formulário em outra sessão. O Compose usa MailKit e Mailpit e o Railway usa a API HTTPS do Brevo. A seção 8 da especificação descreve os dois transportes. |
 | Spec §§ 5 a 7 | Contatos e preferências por conta, Meu Perfil, troca de senha, avatar e fundo com compressão via Canvas implementados. A persistência após novo login e reinício foi confirmada no roteiro de navegador. |
-| Spec § 11 | Ajuda com fontes do KB-002 e contato salvo por frase verificados no navegador em produção. O roteiro do Compose cobre ajuda sem chave e cadastro por frase. |
+| Spec § 11 | Ajuda e cadastro por frase validados no navegador com Compose. Gemini e Groq em produção responderam com os artigos KB-004 e KB-007. |
+| Spec §§ 12 e 13 | Reset de 15 minutos, JWT com revogação, Swagger Bearer e mensageria verificados na suíte e no Compose. A publicação usa envio direto via Brevo. |
 
-O fluxo completo com Docker Compose passou em clone limpo com SQLite e Mailpit. No GitHub Actions, as matrizes SQLite e PostgreSQL passaram, incluindo a verificação no navegador após o reinício. [Execução do GitHub Actions](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49466730853)
+O fluxo completo com Docker Compose passou em clone limpo com SQLite e Mailpit. No GitHub Actions, as matrizes SQLite e PostgreSQL passaram, incluindo a verificação no navegador após o reinício. [Execução do GitHub Actions](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49594351443)
 
 A verificação npm das dependências de produção reportou zero alertas. O RAG de suporte é um diferencial e mantém a consulta aos artigos quando a geração está indisponível.
 
@@ -45,4 +46,4 @@ A verificação npm das dependências de produção reportou zero alertas. O RAG
 5. **Proteger outra agenda.** Entrar com uma segunda conta, consultar ou alterar o id da primeira e verificar 404. Confirmar que a segunda conta pode cadastrar o mesmo e-mail na própria agenda.
 6. **Investigar como N2.** Copiar o identificador de um conflito, localizar o evento técnico pelo identificador e seguir a orientação do artigo.
 
-A primeira implementação percorre cadastro e listagem da API à interface. Em seguida, fecha o CRUD, as validações, os testes e a execução com Docker. As extensões entram após a verificação desse percurso.
+Na avaliação do RAG, o artigo esperado apareceu entre os três primeiros em 9 de 12 consultas textuais e em 12 de 12 com Gemini. O repertório de perguntas fictícias está no [guia do RAG](suporte/rag.md).

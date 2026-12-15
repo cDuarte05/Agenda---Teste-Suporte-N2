@@ -1,95 +1,44 @@
 # Agenda telefônica
 
-[Abrir a agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) · [Publicação com Railway, Supabase e Brevo](docs/publicacao.md)
+[Abrir a agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) · [Especificação SDD](spec.md) · [Arquitetura no código](docs/arquitetura.md) · [Matriz de aceite](docs/aceite.md)
 
-Agenda telefônica com **ASP.NET Core (.NET 10)** e **Vue 3 + TypeScript + PrimeVue 4 (`@primeuix/themes` Aura)**, com layout mobile-first e temas claro e escuro. Cada usuário gerencia seus contatos com DDI e máscara automática, personaliza foto e papel de parede com compressão no navegador, conta com recuperação de senha por e-mail e utiliza um widget flutuante de ajuda contextual.
+Desafio técnico de Suporte N2 com ASP.NET Core (.NET 10), Vue 3, PrimeVue e Swagger. A agenda oferece CRUD de nome, e-mail e telefone com DDI. Cada conta tem seus próprios contatos, perfil e preferências.
 
----
+## Avaliar em poucos minutos
 
-## Destaques da Arquitetura e UI/UX
+**Online.** Crie uma conta com seu e-mail, confirme o link recebido e entre. Abra **Ajuda** e pergunte “O que é esse prefixo?”. A resposta deve citar o **KB-004**. Abra a fonte para conferir que o seletor fornece o DDI e o campo recebe o número nacional com código de área.
 
-- **PrimeVue 4 + Leveza no Front-end:** Componentes PrimeVue 4 (`Button`, `InputText`, `Select`, `Dialog`, `Popover`, `Textarea`, `Message`) com tema Aura customizado (`definePreset`), imports individuais (tree-shaking), CSS modular (`tokens.css`, `base.css`, `wallpapers.css`), busca com debounce (`250ms`) e carregamento sob demanda (`defineAsyncComponent`) para modais, perfil, recuperação de senha e chat.
-- **Mobile-First → Desktop:** Projetada para `360px`–`430px` (alvos mínimos de `44px`, zero scroll horizontal, `inputMode="tel"`, navegação inferior com `safe-area-inset-bottom`) com escala progressiva para tablet e desktop.
-- **Tema escuro:** `color-scheme: dark` e estilização completa de `<input>`, `<textarea>`, `<select>`, `<option>`, modais, bottom sheets e barras de rolagem (`scrollbar-color`), além de camada de contraste (`backdrop-filter`) sobre papéis de parede.
-- **Telefone com DDI e Máscara:** Seletor interativo por digitação de código/país ou rolagem (Bottom Sheet no mobile / Popover no desktop), máscara na digitação e na listagem (`+55 (19) 99999-9999`).
-- **Compressão Obrigatória via `<canvas>`:** Avatares otimizados no cliente para até `256×256 px` (`<= 50 KB`) e papéis de parede para até `1280 px` (`<= 150 KB`) em WebP/JPEG.
-- **Widget de Chat Flutuante de Ajuda:** Bolha conversacional componentizada em Vue (`ChatAjudaFlutuante`, `ChatAjudaCabecalho`, `ChatAjudaMensagens`, `ChatAjudaSugestoes`, `ChatAjudaEntrada`) com sugestões contextuais e ações assistidas dentro da agenda.
-- **Recuperação de Senha ("Esqueci minha senha"):** Token de uso único com 15 minutos e confirmação validada no backend.
-
----
-
-## Executar Localmente
-
-### 1. Via Docker Compose (agenda, Worker, RabbitMQ e Mailpit)
+**Local.** Na raiz, com Docker Compose ativo, execute:
 
 ```cmd
 docker compose up --build
 ```
 
-- Agenda local: `http://localhost:8080`
-- Caixa SMTP local (Mailpit): `http://localhost:8025`
-- Contas de demonstração: `analista@example.com` ou `revisor@example.com` (senha `Agenda-N2!2026`)
+Abra a [agenda local](http://localhost:8080) e entre com `analista@example.com` e a senha fictícia `Agenda-N2!2026`. O Compose sobe a agenda com SQLite, RabbitMQ, Worker e [Mailpit](http://localhost:8025), sem configurar chaves. Use `revisor@example.com` com a mesma senha para testar o isolamento. Para testar com PostgreSQL, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`.
 
-### 2. Em desenvolvimento (.NET + Vite)
+1. No chat, escreva `Adicione Henrique com número (11) 98765-4321 e e-mail henrique@example.com`. Revise os campos e clique em **Salvar contato**.
+2. Escreva `Busque Henrique`. Confira o filtro, edite o contato e teste a confirmação de exclusão.
+3. Consulte `EMAIL_JA_CADASTRADO` na Ajuda, abra o **KB-001** e siga o roteiro de triagem do conflito. [Procedimento N2](docs/suporte/kb-001-email-duplicado.md)
+4. No Compose, saia e abra **Esqueci minha senha**. Solicite o link, abra-o no Mailpit, defina e confirme a nova senha. O link vence em 15 minutos e tem uso único.
 
-Em um terminal (API na porta `8080`):
+## Arquitetura e operação
 
-```cmd
-dotnet run --project src/Agenda.Api --no-launch-profile -- --Demonstracao=true --urls=http://localhost:8080
-```
+- **CQRS no backend.** Controllers tratam HTTP e delegam aos comandos e consultas. A escrita passa por repositório e EF Core. Dapper faz leituras parametrizadas e AutoMapper projeta contatos. FluentValidation valida entradas.
+- **Autenticação.** O Identity protege as senhas. JWT usa cookie HttpOnly no Vue com antiforgery nas mutações e Bearer para clientes da API. A autorização limita consultas e comandos à conta.
+- **Mensageria.** A outbox transacional, o RabbitMQ e o Worker estão ativos no Compose. Na agenda publicada, o Railway usa PostgreSQL no Supabase e entrega e-mails pelo Brevo via HTTPS. [Guia de publicação e diagnóstico](docs/publicacao.md)
+- **RAG.** A Ajuda prioriza códigos de erro, combina busca textual e vetorial quando o Gemini está configurado e cita os trechos da base. A Groq é opcional para sintetizar a resposta. [Guia do RAG e teste pelo terminal](docs/suporte/rag.md)
 
-Em outro terminal (Front-end Vue na porta `5173` com proxy `/api` → `8080`):
+## Testar
 
-```cmd
-cd src\agenda-web
-npm ci
-npm run dev
-```
+- **Swagger local.** Abra [Swagger](http://localhost:8080/swagger), obtenha o token em `POST /api/sessao/bearer` com a conta fictícia e use **Authorize**.
+- **Backend.** Execute `dotnet test --collect "XPlat Code Coverage"` na raiz. O relatório fica em `testes/Agenda.Testes/TestResults`.
+- **Frontend.** Em `src/agenda-web`, execute `npm ci`, `npm test` e `npm run build`.
+- **Navegador no Compose.** Em `src/agenda-web`, execute `npx playwright-core install chromium` e `node verificar-compose.mjs` com a aplicação local em execução. O [workflow do GitHub Actions](.github/workflows/verificacao.yml) repete o fluxo em SQLite e PostgreSQL e verifica a persistência após reiniciar.
 
-Swagger UI disponível em `http://localhost:8080/swagger` no modo demonstração/desenvolvimento. Use `POST /api/sessao/bearer` para obter o JWT e o botão **Authorize** para testar as rotas privadas. O [guia operacional](docs/publicacao.md#operação-do-jwt-e-da-fila) descreve renovação, diagnóstico e publicação.
-
----
-
-## Roteiro N2 na branch de revisão
-
-1. Suba o Compose, entre com a conta fictícia e abra **Ajuda**. Consulte `EMAIL_JA_CADASTRADO`, abra a fonte KB-001 e compare com o [procedimento de triagem](docs/suporte/kb-001-email-duplicado.md).
-2. No mesmo chat, escreva `Adicione Henrique com número (11) 98765-4321 e e-mail henrique@example.com`. Confira os campos e clique em **Salvar contato**.
-3. No chat, escreva `Busque Henrique` e confirme se o registro aparece na lista. O Compose funciona sem a chave Groq.
-
-A frase com dados de contato passa pelo endpoint autenticado de rascunhos da própria agenda. A consulta de suporte envia à Groq apenas termos da base e trechos recuperados, quando a síntese está configurada.
-
-## Testar recuperação e mensageria
-
-1. Na tela de acesso, clique em **Esqueci minha senha**, informe `revisor@example.com` e envie.
-2. Abra o link do Mailpit, defina e confirme a nova senha e entre novamente.
-3. Abra o mesmo link outra vez e confirme a rejeição. Para diagnosticar entrega, consulte `docker compose logs worker rabbitmq`.
-
-O Compose padrão usa SQLite. Para repetir com PostgreSQL, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`. As consultas do CRUD, do perfil e das mídias usam Dapper. As escritas usam EF Core, com FluentValidation nos contratos e AutoMapper para projetar contatos.
-
-## Testes e Build
-
-### Backend (.NET / xUnit)
-
-```cmd
-dotnet test Agenda.slnx
-```
-
-### Frontend (Vitest + Vue Test Utils + TypeScript/Vite)
-
-```cmd
-cd src\agenda-web
-npm test
-npm run build
-```
-
----
+Para desenvolver sem Compose, execute `dotnet run --project src/Agenda.Api --no-launch-profile -- --Demonstracao=true --urls=http://localhost:8080` na raiz e `npm run dev` em `src/agenda-web`. Abra `http://localhost:5173`. Essa opção permite usar as contas fictícias. O fluxo de e-mail requer o transporte configurado ou o Compose.
 
 ## Documentação
 
-- [RAG de suporte, testes sem chaves e diagnóstico dos provedores](docs/suporte/rag.md)
-
-- [Arquitetura e Árvore de Componentes](docs/ARCHITECTURE.md)
-- [Decisões de UI/UX e Design System](docs/UX-DESIGN.md)
-- [Especificação (spec.md)](spec.md), [Plano (plan.md)](plan.md) e [Tarefas (tasks.md)](tasks.md)
-- [Arquitetura da API e ADRs](docs/arquitetura.md) · [Matriz de Aceite](docs/aceite.md)
-- [Procedimento N2 para e-mail duplicado](docs/suporte/kb-001-email-duplicado.md)
+- [Especificação](spec.md), [plano](plan.md) e [tarefas](tasks.md)
+- [Arquitetura da aplicação](docs/arquitetura.md) e [decisões de UX](docs/UX-DESIGN.md)
+- [Matriz de aceite e evidências](docs/aceite.md)

@@ -1,69 +1,44 @@
-# Arquitetura
+# Arquitetura da agenda
 
-## ADR 001 · Aplicação de processo único
-
-**Decisão** — ASP.NET Core em .NET 10 com controllers, Vue 3 com TypeScript e PrimeVue. O ASP.NET Core entrega o build estático e a API no mesmo endereço. Em desenvolvimento, o Vite encaminha `/api` para a API. Um Dockerfile com múltiplos estágios entrega apenas o runtime e os arquivos publicados. O Compose expõe o serviço na interface local.
-
-**Motivo** — o avaliador consegue iniciar a agenda com um comando. Há um único endereço para interface e API e uma única aplicação para diagnosticar.
-
-## ADR 002 · CQRS no código e EF Core com SQLite
-
-**Decisão** — separar casos de uso de escrita e leitura em um projeto de API. Um repositório específico para contatos concentra a persistência de escrita. As consultas recebem o usuário atual, projetam para DTOs com EF Core e aplicam ordenação e paginação. O banco é compartilhado. FluentValidation valida entradas e o índice único composto por proprietário e e-mail normalizado protege a consistência, inclusive com concorrência.
-
-SQLite roda em um volume nomeado e recebe migrations versionadas na inicialização. Os testes de integração também usam SQLite temporário. A troca de provedor será avaliada se a aplicação precisar de concorrência de escrita sustentada ou múltiplas réplicas.
+A aplicação usa um monólito modular .NET. A API serve o Vue compilado na mesma origem. O Worker é executado separadamente a partir da mesma imagem no Compose. SQLite usa um volume local. PostgreSQL tem migrations próprias e atende a agenda publicada no Supabase.
 
 ```mermaid
 flowchart LR
-    Tela["Vue e PrimeVue"] --> Controlador["ContatosController"]
-    Controlador --> Comando["Comandos de contatos"]
-    Controlador --> Consulta["Consultas de contatos"]
-    Comando --> Validacao["FluentValidation"]
-    Validacao --> Repositorio["IRepositorioDeContatos"]
-    Repositorio --> EF["EF Core"]
-    Consulta --> EF
-    EF --> Banco[("SQLite em volume")]
+    Vue["Vue / PrimeVue"] --> API["ASP.NET Core"]
+    API --> Comando["Comandos e repositório"]
+    API --> Consulta["Consultas Dapper"]
+    Comando --> EF["EF Core"]
+    EF --> Banco[("SQLite / PostgreSQL")]
+    Consulta --> Banco
+    EF --> Outbox[("Outbox no banco")]
+    Outbox --> Worker["Worker"]
+    Worker --> Rabbit["RabbitMQ"]
+    Rabbit --> Worker
+    Worker --> Email["MailKit / Mailpit no Compose"]
+    API --> RAG["Recuperação de artigos"]
+    RAG --> Gemini["Gemini opcional"]
+    RAG --> Groq["Groq opcional"]
 ```
 
-### Fronteiras no código
+## Padrões no código
 
 | Fronteira | Responsabilidade |
 |---|---|
-| `ContatosController` | Protocolo HTTP, usuário autenticado e status. |
-| `ComandosDeContatos` | Coordenar criação, edição, exclusão e validações. |
-| `ConsultasDeContatos` | Buscar um contato ou projetar a lista paginada. |
-| `Contato` | Dados do contato e normalização do domínio. |
-| `IRepositorioDeContatos` | Acesso de escrita com recorte por proprietário. Implementação registrada por DI. |
-| `PaginaDeContatos.vue` | Coordenar busca, paginação e ações. |
-| `TabelaDeContatos.vue`, `BuscaDeContatos.vue` | Exibir contatos e emitir ações da interface. |
-| `FormularioDeContato.vue` | Reutilizar campos e validação de apresentação na criação e edição. |
-| `ConfirmacaoDeExclusao.vue` | Apresentar o nome e confirmar a remoção. |
+| [ContatosController](../src/Agenda.Api/Contatos/ContatosController.cs) | Contrato HTTP e identidade do proprietário. Criação retorna 201 e Location. |
+| [ComandosDeContatos e IRepositorioDeContatos](../src/Agenda.Api/Contatos/ComandosDeContatos.cs) | Coordenam criação, edição e exclusão. O repositório escreve com EF Core, sempre com recorte por proprietário. |
+| [Contato](../src/Agenda.Api/Contatos/Contato.cs) e [ValidadorDeContato](../src/Agenda.Api/Contatos/ValidadorDeContato.cs) | Normalização e validação. Um índice único por proprietário e e-mail reforça a regra sob concorrência. |
+| [ConsultasDeContatos e MapeamentoDeContatos](../src/Agenda.Api/Contatos/ConsultasDeContatos.cs) | Consulta parametrizada com Dapper, ordenação, paginação e projeção AutoMapper. A condição de propriedade aparece no SQL. |
+| [ConsultasDePerfil](../src/Agenda.Api/Perfis/ConsultasDePerfil.cs) | Leituras de perfil e mídia via Dapper com filtro por usuário. |
+| [SessaoJwt](../src/Agenda.Api/Autenticacao/SessaoJwt.cs) e [ValidarAntiforgery](../src/Agenda.Api/Autenticacao/ValidarAntiforgery.cs) | JWT, sessão revogável, cookie HttpOnly no Vue, Bearer no Swagger e antiforgery nas mutações via cookie. |
+| [Program.cs](../src/Agenda.Api/Program.cs) | Composição via DI nativa, opções, limites, Swagger e seleção do provedor de banco e e-mail. |
+| [EntregaTransacional](../src/Agenda.Api/Autenticacao/EntregaTransacional.cs) e [WorkerDeEmail](../src/Agenda.Api/Autenticacao/WorkerDeEmail.cs) | Persistem a outbox no banco, publicam o ID do evento, processam entregas com retentativas e encaminham falhas definitivas. |
+| [RecuperadorDeSuporte](../src/Agenda.Api/Ajuda/RecuperadorDeSuporte.cs) | Prioriza códigos exatos e combina busca textual com similaridade por vetores. Síntese e validação de fontes ficam no backend. |
+| [Componentes Vue](../src/agenda-web/src/components) | Separam chat, contatos, telefone, autenticação, perfil e controles de interface. |
 
-Criar abstrações onde houver uma fronteira real ou reuso. Compartilhar o formulário e o cliente HTTP. Introduzir serviços pequenos por finalidade e manter o mapeamento de DTOs simples explícito.
+As consultas e comandos compartilham o banco. Essa separação evita duplicar persistência para o volume do desafio. As operações de identidade usam ASP.NET Core Identity e EF Core. A agenda normaliza o telefone internacional, salva seus dígitos e expõe o número canônico com `+` e o país quando aplicável.
 
-## ADR 003 · Autenticação e diagnóstico
+A criação e a edição validam nome, e-mail e telefone. Requisição inválida retorna 400. Ausência de sessão retorna 401. Um recurso ausente ou de outra conta retorna 404. E-mail duplicado na mesma agenda retorna 409 com `EMAIL_JA_CADASTRADO`. A API expõe `traceId` nos erros para triagem.
 
-**Decisão** — usar ASP.NET Core Identity e sessão por cookie HTTP-only no cliente servido pela API. Proteger operações autenticadas que alteram dados com antiforgery. O identificador do usuário vem da sessão, e a consulta ao banco filtra pelo proprietário. Usar log estruturado com operação, status, código de erro e `traceId`. Manter tokens, credenciais, corpos e valores pessoais fora dos logs.
+No Compose, o RabbitMQ entrega eventos ao Worker para envio ao Mailpit. Na publicação, o serviço usa o adaptador Brevo por HTTPS em envio direto. A outbox e o broker foram validados localmente, inclusive com recuperação após indisponibilidade. [Operação e configuração](publicacao.md)
 
-Swagger UI deve ficar disponível no perfil local de demonstração com um fluxo documentado para operações autenticadas. Duas contas fictícias permitem testar isolamento. Expor verificações de saúde para processo e banco.
-
-## Contrato inicial de contatos
-
-| Operação | Rota | Sucesso |
-|---|---|---|
-| Listar ou buscar | `GET /api/contatos?busca=&pagina=1&tamanho=20` | 200 com itens, total e paginação |
-| Consultar | `GET /api/contatos/{id}` | 200 |
-| Cadastrar | `POST /api/contatos` | 201 com cabeçalho Location |
-| Editar | `PUT /api/contatos/{id}` | 200 |
-| Excluir | `DELETE /api/contatos/{id}` | 204 |
-
-O corpo de escrita tem `nome`, `email` e `telefone`. Nome exige 2 a 120 caracteres após aparar espaços. E-mail exige formato válido, até 254 caracteres e unicidade por agenda após normalização. Aceitar telefone brasileiro com DDD, 8 ou 9 dígitos locais e prefixo +55 opcional. Armazenar com +55 e dígitos, permitindo telefones compartilhados.
-
-Usar ProblemDetails com `codigo`, `traceId` e erros por campo quando houver. Entrada inválida retorna 400, falta de sessão retorna 401, contato ausente ou de outra agenda retorna 404, e conflito de e-mail retorna 409 com `EMAIL_JA_CADASTRADO`.
-
-## ADR 004 · Extensões opcionais
-
-**RabbitMQ** — perfil opcional para demonstrar histórico assíncrono. Se implementado, persistir evento na mesma transação da alteração, publicar com confirmação do broker e deduplicar no consumidor por id de evento. O aceite exige verificar recuperação após indisponibilidade.
-
-**Cadastro por texto** — “Adicionar por texto” preenche uma prévia no mesmo formulário. O modelo extrai nome, telefone e e-mail. O backend aplica as validações e grava após confirmação pelo fluxo normal do CRUD. `111` deve aparecer como telefone inválido. O recurso exige configuração explícita do provedor, pois o texto pode conter dados pessoais.
-
-**RAG de suporte** — recuperar artigos Markdown por código de erro e oferecer links locais. Se houver geração habilitada, sintetizar apenas os trechos recuperados com citações. Limitar a consulta ao código permitido e à documentação. Começar pela recuperação textual e avaliar embeddings com casos de busca reais.
+A frase de cadastro entra apenas pelo chat e passa pelo endpoint da própria agenda para preencher o formulário. A confirmação usa o mesmo CRUD. A consulta N2 usa artigos públicos e termos filtrados, com respostas fundamentadas nas fontes recuperadas. [Operação do RAG](suporte/rag.md)

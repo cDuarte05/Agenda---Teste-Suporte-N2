@@ -6,15 +6,15 @@ Desafio técnico de Suporte N2 com ASP.NET Core (.NET 10), Vue 3, PrimeVue e Swa
 
 ## Avaliar em poucos minutos
 
-**Online.** Crie uma conta com seu e-mail, confirme o link recebido e entre. Abra **Ajuda** e pergunte “O que é esse prefixo?”. A resposta deve citar o **KB-004**. Abra a fonte para conferir que o seletor fornece o DDI e o campo recebe o número nacional com código de área.
+**Online.** Crie uma conta com seu e-mail, confirme o link recebido e entre. Sua agenda já começa com cinco contatos fictícios, como Diretoria de TI, Service Desk e Plantão de Aplicações N3. Use-os para buscar, editar ou excluir contatos. Os números servem para testar DDI, máscara e a ação de abrir o discador. Abra **Ajuda** e pergunte “O que é esse prefixo?”. A resposta deve citar o **KB-004**.
 
-**Local.** Na raiz, com Docker Compose ativo, execute:
+**Windows.** Com o Docker Desktop aberto, dê dois cliques em [Iniciar-Agenda.bat](Iniciar-Agenda.bat). Ele sobe o Compose, aguarda a API e abre a agenda no navegador. Em qualquer sistema com Docker Compose, também é possível executar na raiz:
 
 ```cmd
 docker compose up --build
 ```
 
-Abra a [agenda local](http://localhost:8080) e entre com `analista@example.com` e a senha fictícia `Agenda-N2!2026`. O Compose sobe a agenda com SQLite, RabbitMQ, Worker e [Mailpit](http://localhost:8025), sem configurar chaves. Use `revisor@example.com` com a mesma senha para testar o isolamento. Para testar com PostgreSQL, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`.
+Abra a [agenda local](http://localhost:8080) e entre como **Henrique Suporte N2**, com `henrique.n2@example.com` e a senha fictícia `AgendaDemo!2026`. A conta já está confirmada e vem com os cinco contatos de exemplo. O Compose sobe SQLite, RabbitMQ, Worker e [Mailpit](http://localhost:8025) sem exigir chaves. Para uma agenda vazia ou para testar o isolamento, use `analista@example.com` ou `revisor@example.com`, com a senha fictícia `Agenda-N2!2026`. Para usar PostgreSQL localmente, execute `docker compose -f docker-compose.yml -f compose.postgres.yaml up --build`.
 
 1. No chat, escreva `Adicione Henrique com número (11) 98765-4321 e e-mail henrique@example.com`. Revise os campos e clique em **Salvar contato**.
 2. Escreva `Busque Henrique`. Confira o filtro, edite o contato e teste a confirmação de exclusão.

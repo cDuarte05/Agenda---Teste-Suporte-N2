@@ -78,3 +78,7 @@ As consultas de contatos, perfil e mídias usam Dapper nos dois bancos. As escri
 ### RAG de suporte
 
 Manter o percurso Markdown → recuperação textual ou híbrida → síntese opcional → fontes verificadas. O índice Gemini se limita à base pública e é versionado por seu conteúdo. A busca por código e a busca textual funcionam sem chaves. A avaliação de recuperação usa Recall@3 com um repertório de perguntas fictícias. Consulte docs/suporte/rag.md para o roteiro operacional e a avaliação externa optativa.
+
+## Demonstração para avaliação
+
+O atalho do Windows usa o Compose existente. A preparação em modo de demonstração cria uma conta fictícia local e popula sua agenda apenas na primeira criação. O cadastro via e-mail usa os mesmos exemplos durante a transação de conclusão, vinculando-os ao novo usuário.

@@ -39,3 +39,8 @@
 - [x] T43 · Validar códigos exatos, corpus, privacidade, fallback, persistência do índice e adaptação HTTP com provedores simulados.
 - [x] T44 · Medir Recall@3 com Gemini real. Busca textual 9/12, busca híbrida 12/12 no repertório de avaliação.
 - [x] T45 · Validar Gemini e Groq na publicação. A API autenticada retornou recuperação híbrida e os artigos KB-004 e KB-007. Monitorar a cota pelo painel do provedor.
+
+## Demonstração para avaliação
+
+- [x] T46 · Adicionar o atalho Windows e documentar a conta local fictícia com cinco contatos.
+- [x] T47 · Incluir exemplos no cadastro confirmado e cobrir sua criação e isolamento no teste de integração.

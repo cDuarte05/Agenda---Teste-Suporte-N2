@@ -123,3 +123,9 @@ Execução em 15/12/2026 na agenda publicada no Railway, com Brevo via HTTPS e u
 - Recuperar pelos códigos exatos com prioridade e usar busca lexical como modo local. Quando Gemini estiver configurado, combinar ranking textual e vetorial e invalidar a versão do índice se a base mudar.
 - Apresentar até três trechos da base e validar as fontes indicadas pela Groq. Sem evidência, orientar a reformular. Na falha do provedor, manter a busca local e os artigos.
 - Enviar aos provedores somente termos filtrados e conteúdo público da base, com diagnóstico por status e duração. Os dados de criação e busca de contatos permanecem na agenda.
+
+## 14. Demonstração para avaliação
+
+- No Windows, disponibilizar `Iniciar-Agenda.bat` para iniciar os serviços pelo Docker Compose e abrir a agenda após a API responder.
+- No Compose de demonstração, criar a conta local **Henrique Suporte N2** com e-mail, telefone e senha fictícios. Inserir os exemplos na criação da conta para preservar as edições e exclusões nos reinícios.
+- Após o cadastro por e-mail, criar cinco contatos fictícios na própria agenda do novo usuário, na mesma transação da conclusão. Usar endereços `example.com` e telefones de exemplo. Cada usuário pode alterar e excluir seus contatos com o CRUD habitual.

@@ -31,7 +31,16 @@ public sealed class FluxoDeCadastro
         Assert.Single(resultados, resposta => resposta.StatusCode == HttpStatusCode.Unauthorized);
         Assert.Equal(HttpStatusCode.NoContent, (await Enviar(cliente, "../sessao/entrar",
             new { email = "nova@example.com", dados.senha })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await cliente.GetAsync("/api/contatos")).StatusCode);
+        var agenda = await cliente.GetFromJsonAsync<JsonElement>("/api/contatos");
+        var itens = agenda.GetProperty("itens").EnumerateArray().ToArray();
+        Assert.Equal(5, itens.Length);
+        Assert.Contains(itens, item => item.GetProperty("nome").GetString() == "Diretoria de TI");
+        Assert.All(itens, item => Assert.EndsWith("@example.com", item.GetProperty("email").GetString()));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Enviar(semAutorizacao, "../sessao/entrar",
+            new { email = "revisor@example.com", senha = "Agenda-N2!2026" })).StatusCode);
+        var outraAgenda = await semAutorizacao.GetFromJsonAsync<JsonElement>("/api/contatos");
+        Assert.Empty(outraAgenda.GetProperty("itens").EnumerateArray());
     }
 
     [Fact]

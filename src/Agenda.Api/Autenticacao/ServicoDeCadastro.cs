@@ -97,6 +97,7 @@ public sealed class ServicoDeCadastro(BancoDaAgenda banco, UserManager<IdentityU
         {
             UsuarioId = usuario.Id, Nome = dados.Nome.Trim(), PaisTelefone = telefone.Pais
         });
+        banco.Contatos.AddRange(Demonstracao.CriarContatosDeExemplo(usuario.Id));
         registro.Concluido = true;
         await banco.SaveChangesAsync(cancelamento);
         await transacao.CommitAsync(cancelamento);

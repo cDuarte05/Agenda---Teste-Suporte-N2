@@ -188,9 +188,10 @@ aplicacao.MapGet("/health/ready", async (BancoDaAgenda banco, CancellationToken 
 if (!modoWorker)
 await using (var escopo = aplicacao.Services.CreateAsyncScope())
 {
-    await escopo.ServiceProvider.GetRequiredService<BancoDaAgenda>().Database.MigrateAsync();
+    var banco = escopo.ServiceProvider.GetRequiredService<BancoDaAgenda>();
+    await banco.Database.MigrateAsync();
     if (demonstracao)
-        await Demonstracao.PrepararAsync(escopo.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>());
+        await Demonstracao.PrepararAsync(escopo.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>(), banco);
 }
 aplicacao.Run();
 

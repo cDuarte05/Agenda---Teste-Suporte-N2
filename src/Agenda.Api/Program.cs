@@ -44,7 +44,18 @@ construtor.Services.AddScoped<IValidator<DadosContato>, ValidadorDeContato>();
 construtor.Services.AddScoped<IRepositorioDeContatos, RepositorioDeContatos>();
 construtor.Services.AddScoped<ComandosDeContatos>();
 construtor.Services.AddScoped<ConsultasDeContatos>();
-construtor.Services.Configure<ConfiguracaoDeEmail>(construtor.Configuration.GetSection("Email"));
+construtor.Services.AddOptions<ConfiguracaoDeEmail>()
+    .Configure(opcoes => ConfiguracaoDeEmail.AplicarAmbiente(
+        construtor.Configuration.GetSection("Email").Get<ConfiguracaoDeEmail>() ?? new(),
+        construtor.Configuration, opcoes))
+    .Validate(opcoes => opcoes.Porta is > 0 and <= 65535 &&
+        Uri.TryCreate(opcoes.OrigemPublica, UriKind.Absolute, out var origem) &&
+        (origem.Scheme == "https" || origem.Scheme == "http" && origem.IsLoopback) &&
+        MimeKit.MailboxAddress.TryParse(opcoes.Remetente, out _) &&
+        (string.IsNullOrEmpty(opcoes.Usuario) || !string.IsNullOrEmpty(opcoes.Senha) &&
+            opcoes.Seguranca is MailKit.Security.SecureSocketOptions.StartTls or MailKit.Security.SecureSocketOptions.SslOnConnect),
+        "Configure uma porta SMTP válida, remetente válido e APP_BASE_URL HTTPS ou localhost.")
+    .ValidateOnStart();
 construtor.Services.AddSingleton(TimeProvider.System);
 construtor.Services.AddScoped<IEnviadorDeEmail, EnviadorSmtp>();
 construtor.Services.AddScoped<ServicoDeCadastro>();

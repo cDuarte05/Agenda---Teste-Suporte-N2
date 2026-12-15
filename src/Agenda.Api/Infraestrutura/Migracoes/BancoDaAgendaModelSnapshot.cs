@@ -30,6 +30,14 @@ namespace Agenda.Api.Infraestrutura.Migracoes
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("PapelDeParede")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tema")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("UsuarioId");
 
                     b.ToTable("PerfisDaAgenda");
@@ -122,6 +130,40 @@ namespace Agenda.Api.Infraestrutura.Migracoes
                     b.HasIndex("ProprietarioId", "NomeNormalizado", "Id");
 
                     b.ToTable("Contatos");
+                });
+
+            modelBuilder.Entity("Agenda.Api.Perfis.MidiaDaAgenda", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ContatoId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("Dados")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<string>("Finalidade")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContatoId");
+
+                    b.HasIndex("UsuarioId", "Finalidade", "ContatoId");
+
+                    b.ToTable("Midias");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -330,6 +372,20 @@ namespace Agenda.Api.Infraestrutura.Migracoes
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithMany()
                         .HasForeignKey("ProprietarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Agenda.Api.Perfis.MidiaDaAgenda", b =>
+                {
+                    b.HasOne("Agenda.Api.Contatos.Contato", null)
+                        .WithMany()
+                        .HasForeignKey("ContatoId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

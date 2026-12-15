@@ -78,6 +78,42 @@ public sealed class FluxoDeContatos
         Assert.Equal(HttpStatusCode.BadRequest, (await cliente.PostAsJsonAsync(Rota, Ana)).StatusCode);
     }
 
+    [Fact]
+    public async Task RestaurarPreferenciasEImpedirAcessoAMidiaDeOutraConta()
+    {
+        using var banco = new AgendaDeTeste();
+        using var analista = await banco.EntrarAsync();
+        using var revisor = await banco.EntrarAsync("revisor@example.com");
+        var detalhes = new { nome = "Analista N2", paisTelefone = "PT", numeroNacional = "912345678" };
+        Assert.Equal(HttpStatusCode.NoContent, (await analista.PutAsJsonAsync("/api/perfil", detalhes)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await analista.PutAsJsonAsync("/api/perfil/preferencias",
+            new { tema = "escuro", papelDeParede = "aurora" })).StatusCode);
+
+        using var desenho = new SkiaSharp.SKBitmap(32, 32);
+        desenho.Erase(SkiaSharp.SKColors.SeaGreen);
+        using var jpeg = desenho.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 75);
+        using var formulario = new MultipartFormDataContent();
+        formulario.Add(new ByteArrayContent(jpeg.ToArray()), "arquivo", "foto.jpg");
+        using var envio = await analista.PutAsync("/api/perfil/avatar", formulario);
+        Assert.Equal(HttpStatusCode.OK, envio.StatusCode);
+        var id = (await envio.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.NotFound, (await revisor.GetAsync($"/api/midias/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await analista.PostAsync("/api/sessao/sair", null)).StatusCode);
+
+        using var retorno = await banco.EntrarAsync();
+        var perfil = await retorno.GetFromJsonAsync<JsonElement>("/api/perfil");
+        Assert.Equal("Analista N2", perfil.GetProperty("nome").GetString());
+        Assert.Equal("+351912345678", perfil.GetProperty("telefone").GetString());
+        Assert.Equal("aurora", (await retorno.GetFromJsonAsync<JsonElement>("/api/perfil/preferencias")).GetProperty("papelDeParede").GetString());
+        Assert.Equal("padrao", (await revisor.GetFromJsonAsync<JsonElement>("/api/perfil/preferencias")).GetProperty("papelDeParede").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await retorno.GetAsync($"/api/midias/{id}")).StatusCode);
+
+        using var invalido = new MultipartFormDataContent();
+        invalido.Add(new ByteArrayContent([0, 1, 2, 3]), "arquivo", "falso.jpg");
+        Assert.Equal(HttpStatusCode.BadRequest, (await retorno.PutAsync("/api/perfil/avatar", invalido)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await retorno.GetAsync($"/api/midias/{id}")).StatusCode);
+    }
+
     private sealed class AgendaDeTeste : WebApplicationFactory<Program>
     {
         private readonly string caminho = Path.Combine(Path.GetTempPath(), $"agenda-{Guid.NewGuid():N}.db");

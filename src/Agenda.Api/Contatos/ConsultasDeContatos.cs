@@ -10,7 +10,8 @@ public sealed class ConsultasDeContatos(BancoDaAgenda banco)
 
     public Task<ContatoDto?> ObterAsync(string proprietario, Guid id, CancellationToken cancelamento) =>
         DaAgenda(proprietario).Where(c => c.Id == id)
-            .Select(c => new ContatoDto(c.Id, c.Nome, c.Email, "+" + c.Telefone, c.PaisTelefone))
+            .Select(c => new ContatoDto(c.Id, c.Nome, c.Email, "+" + c.Telefone, c.PaisTelefone,
+                banco.Midias.Where(m => m.UsuarioId == proprietario && m.ContatoId == c.Id).Select(m => (Guid?)m.Id).FirstOrDefault()))
             .SingleOrDefaultAsync(cancelamento);
 
     public async Task<PaginaDeContatos> ListarAsync(
@@ -30,7 +31,9 @@ public sealed class ConsultasDeContatos(BancoDaAgenda banco)
         var total = await contatos.CountAsync(cancelamento);
         var itens = await contatos.OrderBy(c => c.NomeNormalizado).ThenBy(c => c.Id)
             .Skip((pagina - 1) * tamanho).Take(tamanho)
-            .Select(c => new ContatoDto(c.Id, c.Nome, c.Email, "+" + c.Telefone, c.PaisTelefone)).ToListAsync(cancelamento);
+            .Select(c => new ContatoDto(c.Id, c.Nome, c.Email, "+" + c.Telefone, c.PaisTelefone,
+                banco.Midias.Where(m => m.UsuarioId == proprietario && m.ContatoId == c.Id).Select(m => (Guid?)m.Id).FirstOrDefault()))
+            .ToListAsync(cancelamento);
         return new(itens, total, pagina, tamanho);
     }
 }

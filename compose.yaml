@@ -6,11 +6,14 @@ services:
     environment:
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__Agenda: "Data Source=/dados/agenda.db"
-      Demonstracao: "true"
-      Email__Servidor: mailpit
-      Email__Porta: "1025"
-      Email__UsarTls: "false"
-      Email__OrigemPublica: "http://localhost:8080"
+      Demonstracao: ${DEMONSTRACAO:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-agenda@example.com}
+      SMTP_SECURITY: ${SMTP_SECURITY:-None}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     volumes:
       - agenda-dados:/dados
   mailpit:

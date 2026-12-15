@@ -24,5 +24,5 @@ public sealed class Contato
 }
 
 public sealed record DadosContato(string? Nome, string? Email, string? Telefone, string? PaisTelefone = null);
-public sealed record ContatoDto(Guid Id, string Nome, string Email, string Telefone, string PaisTelefone);
+public sealed record ContatoDto(Guid Id, string Nome, string Email, string Telefone, string PaisTelefone, Guid? AvatarId = null);
 public sealed record PaginaDeContatos(List<ContatoDto> Itens, int Total, int Pagina, int Tamanho);

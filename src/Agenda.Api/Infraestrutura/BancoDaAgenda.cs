@@ -1,5 +1,6 @@
 using Agenda.Api.Contatos;
 using Agenda.Api.Autenticacao;
+using Agenda.Api.Perfis;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ public sealed class BancoDaAgenda(DbContextOptions<BancoDaAgenda> opcoes) : Iden
     public DbSet<Contato> Contatos => Set<Contato>();
     public DbSet<RegistroPendente> RegistrosPendentes => Set<RegistroPendente>();
     public DbSet<PerfilDaAgenda> PerfisDaAgenda => Set<PerfilDaAgenda>();
+    public DbSet<MidiaDaAgenda> Midias => Set<MidiaDaAgenda>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
     {
@@ -21,6 +23,10 @@ public sealed class BancoDaAgenda(DbContextOptions<BancoDaAgenda> opcoes) : Iden
         registros.HasIndex(registro => new { registro.EmailNormalizado, registro.Id });
         modelo.Entity<PerfilDaAgenda>().HasOne<IdentityUser>().WithOne()
             .HasForeignKey<PerfilDaAgenda>(perfil => perfil.UsuarioId);
+        var midias = modelo.Entity<MidiaDaAgenda>();
+        midias.HasOne<IdentityUser>().WithMany().HasForeignKey(midia => midia.UsuarioId);
+        midias.HasOne<Contato>().WithMany().HasForeignKey(midia => midia.ContatoId).OnDelete(DeleteBehavior.Cascade);
+        midias.HasIndex(midia => new { midia.UsuarioId, midia.Finalidade, midia.ContatoId });
         var contatos = modelo.Entity<Contato>();
         contatos.HasIndex(contato => new { contato.ProprietarioId, contato.Email }).IsUnique();
         contatos.HasIndex(contato => new { contato.ProprietarioId, contato.NomeNormalizado, contato.Id });

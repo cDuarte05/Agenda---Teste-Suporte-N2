@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import FormularioDeContato from './FormularioDeContato.vue'
-import TabelaDeContatos from './TabelaDeContatos.vue'
+import FormularioDeContato from './components/contatos/FormularioDeContato.vue'
+import ListaDeContatos from './components/contatos/ListaDeContatos.vue'
 import { solicitar } from './services/api'
 
 const dados = { nome: 'Ana Lima', email: 'ana@example.com', telefone: '+5511987654321' }
@@ -27,7 +27,7 @@ describe('formulário de contato', () => {
 
 it('associa a ação de exclusão ao contato apresentado', async () => {
   const contato = { ...dados, id: 'contato-a' }
-  const tela = mount(TabelaDeContatos, { props: { contatos: [contato] } })
+  const tela = mount(ListaDeContatos, { props: { contatos: [contato] } })
   await tela.get('button[aria-label="Excluir Ana Lima"]').trigger('click')
   expect(tela.emitted('excluir')).toEqual([[contato]])
 })

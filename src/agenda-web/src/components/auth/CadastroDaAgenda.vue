@@ -3,9 +3,9 @@ import { onMounted, ref } from 'vue'
 import BaseAlert from '../ui/BaseAlert.vue'
 import BaseButton from '../ui/BaseButton.vue'
 import BaseInput from '../ui/BaseInput.vue'
-import CampoTelefone from '../../CampoTelefone.vue'
+import CampoTelefone from '../telefone/CampoTelefone.vue'
 import { ErroDaApi, solicitar } from '../../services/api'
-import type { NumeroDeTelefone } from '../../telefone'
+import type { NumeroDeTelefone } from '../../utils/telefone'
 
 const props = defineProps<{ tokenInicial?: string }>()
 const emitir = defineEmits<{ voltar: []; concluiu: [string] }>()

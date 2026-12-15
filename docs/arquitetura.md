@@ -20,6 +20,17 @@ flowchart LR
     RAG --> Groq["Groq opcional"]
 ```
 
+## Guia de código
+
+| Quero entender | Onde começar |
+| --- | --- |
+| Como a aplicação inicia | [Program.cs](../src/Agenda.Api/Program.cs) registra a injeção de dependência, a autenticação, o Swagger e o banco. |
+| Como um contato é criado | Abra o [formulário Vue](../src/agenda-web/src/components/contatos/FormularioDeContato.vue) e o [composable](../src/agenda-web/src/composables/useContatos.ts). A API recebe a solicitação no [ContatosController](../src/Agenda.Api/Contatos/ContatosController.cs) e delega a escrita aos [comandos](../src/Agenda.Api/Contatos/ComandosDeContatos.cs). |
+| Como a lista é carregada | A [listagem Vue](../src/agenda-web/src/components/contatos/ListaDeContatos.vue) exibe os dados das [consultas Dapper](../src/Agenda.Api/Contatos/ConsultasDeContatos.cs), que filtram pelo usuário autenticado. |
+| Onde os dados ficam | O [contexto EF Core](../src/Agenda.Api/Infraestrutura/BancoDaAgenda.cs) define entidades e índices. Veja também as [migrations SQLite](../src/Agenda.Api/Infraestrutura/Migracoes) e [PostgreSQL](../src/Agenda.Api/Infraestrutura/MigracoesPostgres). |
+| Como a Ajuda funciona | O [chat Vue](../src/agenda-web/src/components/ajuda/ChatAjudaFlutuante.vue) chama a API de Ajuda. O [recuperador](../src/Agenda.Api/Ajuda/RecuperadorDeSuporte.cs) seleciona artigos da base e a resposta indica as fontes. |
+| Onde conferir o comportamento | Os [testes HTTP de contatos](../testes/Agenda.Testes/FluxoDeContatos.cs) exercitam o CRUD e o isolamento por usuário. Os [testes Vue](../src/agenda-web/src/__tests__) cobrem componentes. |
+
 ## Padrões no código
 
 | Fronteira | Responsabilidade |

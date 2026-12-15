@@ -1,6 +1,6 @@
 # Agenda telefônica
 
-[Publicação em nuvem com Supabase e Railway](docs/publicacao.md)
+[Abrir a agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) · [Publicação com Railway, Supabase e Brevo](docs/publicacao.md)
 
 Agenda telefônica para o desafio técnico de Suporte N2. Cada usuário pode cadastrar, buscar, editar e excluir seus contatos. O projeto também demonstra como investigar uma falha de cadastro e preparar um repasse ao N3.
 
@@ -34,7 +34,7 @@ Entre com `analista@example.com` ou `revisor@example.com`, ambas com a senha fic
 
 Para criar uma conta, clique em **Criar conta**, informe um endereço fictício como `pessoa@example.com` e abra a caixa [Mailpit](http://localhost:8025). Abra o link do e-mail ou cole o código no formulário. Após a verificação, informe nome, senha e telefone. O link é de uso único e expira em 30 minutos.
 
-Para enviar e-mail real com MailKit, copie `.env.example` para `.env` e configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURITY` e `APP_BASE_URL`. Em publicação pública, use `DEMONSTRACAO=false`, um remetente verificado pelo provedor SMTP e a URL HTTPS da aplicação. Para o Compose padrão, mantenha os valores locais do exemplo. Guarde as credenciais no ambiente do servidor.
+Para enviar e-mail real com MailKit, copie `.env.example` para `.env` e configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURITY` e `APP_BASE_URL`. Na publicação atual, o Railway usa a API HTTPS do Brevo. Consulte o guia acima para configurar o remetente, os segredos e a URL de cadastro. Para o Compose padrão, mantenha os valores locais do exemplo. Guarde as credenciais no ambiente do servidor.
 
 Em **Meu Perfil**, edite seus dados e senha, escolha um tema ou papel de parede e envie uma foto. As preferências e imagens pertencem à conta autenticada. Avatares são comprimidos no navegador a até 256 px e 50 KB. Fundos personalizados usam até 1280 px e 150 KB. A agenda formata números já cadastrados na lista e preserva o número canônico ao chamar.
 

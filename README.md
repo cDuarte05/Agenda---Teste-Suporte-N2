@@ -1,8 +1,8 @@
-# Agenda N2
+# Agenda telefônica
 
 Agenda telefônica para o desafio técnico de Suporte N2. Cada usuário pode cadastrar, buscar, editar e excluir seus contatos. O projeto também demonstra como investigar uma falha de cadastro e preparar um repasse ao N3.
 
-**Estado atual** — CRUD de contatos com Vue, PrimeVue, persistência em SQLite, autenticação, Swagger e testes. A aplicação inclui configuração de execução com Docker Compose.
+**Estado atual** — CRUD de contatos com Vue, PrimeVue, SQLite, Swagger, registro por e-mail e telefone internacional. A aplicação e a caixa de demonstração sobem com Docker Compose.
 
 ## Avaliar a API
 
@@ -30,11 +30,18 @@ docker compose up --build
 
 Entre com `analista@example.com` ou `revisor@example.com`, ambas com a senha fictícia `Agenda-N2!2026`. O Compose configura um volume nomeado para preservar a agenda após reiniciar e mantém a porta acessível pela máquina local.
 
+Para criar uma conta, clique em **Criar conta**, informe um endereço fictício como `pessoa@example.com` e abra a caixa [Mailpit](http://localhost:8025). Abra o link do e-mail ou cole o código no formulário. Após a verificação, informe nome, senha e telefone. O link é de uso único e expira em 30 minutos.
+
+Para um ambiente com envio externo, configure `Email__Servidor`, `Email__Porta`, `Email__UsarTls`, `Email__Remetente`, `Email__Usuario`, `Email__Senha` e `Email__OrigemPublica`. Use a URL pública HTTPS e mantenha credenciais nas variáveis do ambiente.
+
+O fluxo automatizado com Compose em execução pode ser repetido em `src/agenda-web`: rode `npm ci`, `npx playwright-core install chromium` e `node verificar-compose.mjs`.
+
 Para desenvolver a interface localmente, inicie a API pelo comando acima. Em outro terminal, execute `npm ci` e `npm run dev` em `src/agenda-web`. Abra `http://localhost:5173`. Na mesma pasta, `npm test` executa os testes de componentes e `npm run build` verifica a tipagem e gera o build.
 
 ## Documentação
 
 - [Arquitetura, contrato e decisões](docs/arquitetura.md)
+- [Especificação formal](spec.md), [plano de implementação](plan.md) e [tarefas](tasks.md)
 - [Matriz do desafio e casos de uso](docs/aceite.md)
 - [Procedimento N2 para e-mail duplicado](docs/suporte/kb-001-email-duplicado.md)
 

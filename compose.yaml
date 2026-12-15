@@ -7,7 +7,15 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__Agenda: "Data Source=/dados/agenda.db"
       Demonstracao: "true"
+      Email__Servidor: mailpit
+      Email__Porta: "1025"
+      Email__UsarTls: "false"
+      Email__OrigemPublica: "http://localhost:8080"
     volumes:
       - agenda-dados:/dados
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
 volumes:
   agenda-dados:

@@ -2,6 +2,19 @@
 
 A [agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) roda no Railway. O Dockerfile da raiz empacota ASP.NET Core e Vue no mesmo serviço. O EF Core aplica as migrations no esquema `agenda` do PostgreSQL no Supabase. A autenticação usa ASP.NET Core Identity. Mantenha o esquema `agenda` fora da lista de esquemas expostos pela Data API.
 
+## Decisões de hospedagem
+
+A entrega precisava de uma URL pública para avaliação, execução local sem serviços externos e baixo custo de operação. Separei a publicação da demonstração local para atender aos dois modos de avaliação.
+
+| Decisão | Motivo e implicação |
+| --- | --- |
+| Railway para ASP.NET Core e Vue | O Railway executa a imagem do projeto. A API serve o Vue na mesma origem, com uma URL pública e um único serviço para publicar e diagnosticar. |
+| PostgreSQL gerenciado no Supabase | O banco fica fora do contêiner da API e preserva os dados entre publicações. Isso permite usar PostgreSQL online e manter SQLite como padrão simples para o Compose. |
+| Brevo por HTTPS | Cadastro e recuperação precisam entregar links a caixas reais. A API transacional por HTTPS evita depender da saída SMTP na hospedagem. |
+| RabbitMQ, Worker e Mailpit no Compose | O recrutador pode avaliar fila, retentativas e e-mail em isolamento, sem chaves de provedores. A publicação usa envio direto pelo Brevo e não oferece as retentativas do Worker do Compose. |
+
+Na demonstração pública, o Railway é o ponto de partida para investigar falhas da API, e o Brevo indica o estado da entrega. O endpoint `/health/ready` verifica a conectividade com o banco. [Operação após o Trial](#manutenção-da-demonstração-online) · [Logs e diagnóstico N2](../README.md#logs-e-diagnóstico-n2)
+
 ## Railway e Supabase
 
 1. No Supabase, abra **Connect** e obtenha os dados do pooler em modo **Session**, porta 5432. O contêiner inclui a CA pública do Supabase para validar a cadeia TLS e o nome do servidor.

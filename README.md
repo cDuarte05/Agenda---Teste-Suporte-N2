@@ -2,7 +2,7 @@
 
 Desafio técnico de Suporte N2. Agenda de contatos com nome, e-mail e telefone internacional, desenvolvida em ASP.NET Core (.NET 10), Vue 3 e PrimeVue.
 
-[Agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) · [Execução local](#executar-localmente) · [Banco de dados](#banco-de-dados) · [Guia de código](docs/arquitetura.md#guia-de-código) · [Matriz de aceite](docs/aceite.md)
+[Agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) · [Execução local](#executar-localmente) · [Banco de dados](#banco-de-dados) · [Guia de código](docs/arquitetura.md#guia-de-código) · [Decisões de hospedagem](docs/publicacao.md#decisões-de-hospedagem) · [Matriz de aceite](docs/aceite.md)
 
 ## Testar online
 
@@ -50,6 +50,17 @@ Monólito modular com Controllers, serviços, repositórios, interfaces e injeç
 No Compose, RabbitMQ e Worker processam os e-mails transacionais e o Mailpit permite conferi-los. Na agenda publicada, o Brevo faz o envio por HTTPS. O assistente de suporte responde com fontes da base de conhecimento e pode usar busca vetorial e síntese por IA conforme a configuração.
 
 [Guia de código e diagrama](docs/arquitetura.md#guia-de-código) · [Requisitos e evidências](docs/aceite.md) · [Guia de publicação](docs/publicacao.md) · [Arquitetura do RAG](docs/suporte/rag.md)
+
+## Logs e diagnóstico N2
+
+A API e o Worker registram eventos consultáveis no terminal do Compose. Na publicação, os logs da API ficam no Railway e os eventos de entrega de e-mail no Brevo. A agenda não inclui um painel próprio de logs.
+
+Para testar, tente cadastrar dois contatos com o mesmo e-mail na mesma conta. A API retorna HTTP 409 com `EMAIL_JA_CADASTRADO` e um `traceId`. Use esse identificador para localizar o conflito nos logs da API. [Roteiro de triagem KB-001](docs/suporte/kb-001-email-duplicado.md)
+
+```powershell
+docker compose logs --since 10m agenda
+docker compose logs --since 10m worker rabbitmq
+```
 
 ## Testes automatizados e Swagger
 

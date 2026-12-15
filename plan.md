@@ -42,17 +42,17 @@ src/
     └── ajuda/              # ChatAjudaFlutuante, ChatAjudaCabecalho, ChatAjudaMensagens, ChatAjudaSugestoes, ChatAjudaEntrada
 ```
 
-### 3. Contratos de API Preservados (Compatibilidade Integral com `9a14d2f`)
+### 3. Contratos atuais da API
 
 | Domínio | Rotas preservadas | Observação de integração |
 |---|---|---|
-| Sessão e CSRF | `GET /api/sessao/token`, `POST /api/sessao/entrar`, `POST /api/sessao/sair` | Cookie HttpOnly + `X-CSRF-TOKEN` automático em requisições mutáveis. |
+| Sessão e CSRF | `GET /api/sessao/token`, `POST /api/sessao/entrar`, `/bearer`, `/renovar`, `/sair` | JWT em cookie HttpOnly no Vue ou Bearer na API. O Vue inclui `X-CSRF-TOKEN` nas escritas. |
 | Cadastro | `POST /api/cadastro/solicitacoes`, `/verificacoes`, `/conclusoes` | Fluxo em 3 etapas com link `/?cadastro=verificar#token=...`. |
 | Contatos | `GET/POST /api/contatos`, `GET/PUT/DELETE /api/contatos/{id}`, `POST /api/contatos/rascunhos` | Paginação, busca, DDI + telefone canônico e extração por frase. |
 | Perfil e Aparência | `GET/PUT /api/perfil`, `PUT /api/perfil/senha`, `GET/PUT /api/perfil/preferencias` | Temas `claro`/`escuro` e papéis `padrao`, `aurora`, `areia`, `trama`, `personalizado`. |
 | Mídias | `GET /api/midias/{id}`, `PUT/DELETE /api/perfil/avatar`, `/api/perfil/papel-de-parede`, `/api/contatos/{id}/avatar` | Upload multipart já comprimido via `<canvas>`. |
 | Ajuda N2 | `POST /api/ajuda/consultas` | Higienização automática no widget para evitar bloqueios falsos de texto. |
-| Recuperação de Senha (adição pontual) | `POST /api/recuperacao-senha/solicitacoes`, `/validacoes`, `/redefinicoes` | Controller novo autocontido via `IDataProtectionProvider` + `SecurityStamp` sem alterar arquivos existentes. |
+| Recuperação de senha | `POST /api/recuperacao-senha/solicitacoes`, `/validacoes`, `/redefinicoes` | Token aleatório de uso único, hash persistido, validação do SecurityStamp e consumo em transação com a troca de senha. |
 
 ---
 

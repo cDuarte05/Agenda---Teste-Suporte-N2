@@ -1,4 +1,20 @@
-# Specification: Agenda telefônica
+# Especificação da Agenda telefônica
+
+## Escopo e aceite do CRUD
+
+O avaliador pode criar, listar, buscar, consultar por ID, editar e excluir contatos com nome, e-mail e telefone. A interface usa Vue 3 e PrimeVue. A API usa ASP.NET Core em .NET 10. Os exemplos da seção 14 permitem testar a agenda logo após o primeiro acesso.
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Criar um contato válido | `POST /api/contatos` retorna 201 com o endereço do recurso em `Location`. |
+| Consultar e pesquisar | `GET /api/contatos` aceita busca por nome, e-mail ou telefone e paginação. `GET /api/contatos/{id}` retorna o contato do proprietário. |
+| Validar os campos | Nome com 2 a 120 caracteres após remover espaços externos, e-mail válido e telefone compatível com o país. Dados inválidos retornam 400. |
+| Editar | `PUT /api/contatos/{id}` retorna 200. Manter o e-mail do próprio contato é permitido. |
+| Repetir o e-mail na mesma conta | Retornar 409 com `EMAIL_JA_CADASTRADO`, mesmo com diferença de caixa. Outra conta pode usar o mesmo endereço. |
+| Excluir | Após confirmação na interface, `DELETE /api/contatos/{id}` retorna 204. Consultar esse ID depois retorna 404. |
+| Proteger a agenda | Sem autenticação, a consulta retorna 401. Consultar, editar ou excluir um ID de outra conta retorna 404. |
+
+[Testes de integração](testes/Agenda.Testes/FluxoDeContatos.cs) · [Triagem do conflito e repasse ao N3](docs/suporte/kb-001-email-duplicado.md)
 
 ## 1. Requisitos de Interface e Experiência (Mobile-First)
 
@@ -98,7 +114,7 @@ Execução em 15/12/2026 na agenda publicada no Railway, com Brevo via HTTPS e u
 - **Coerência Total no Tema Escuro:**
   - `color-scheme: dark` no tema escuro e estilização completa de `<input>`, `<textarea>`, `<select>`, `<option>`, `<optgroup>`, dropdowns, bottom sheets, modais, placeholders, bordas, foco e barras de rolagem (`scrollbar-color`).
   - Camada sutil de contraste (`backdrop-filter: blur(8px)` + overlay calibrado) sobre todos os papéis de parede.
-- **Fluxo "Esqueci a senha":** Telas de solicitação por e-mail, validação de link/código (`/?recuperar=redefinir#token=...`) e redefinição de senha conectadas à API.
+  - **Fluxo "Esqueci a senha":** O link atual usa `/reset-password?token=...`. A seção 12 detalha a validação e o consumo do token.
 - **Widget de Chat Flutuante de Ajuda (Estilo IFConnect):**
   - Bolha flutuante discreta e acessível abrindo painel modular em Vue (`ChatAjudaFlutuante`, `ChatAjudaCabecalho`, `ChatAjudaMensagens`, `ChatAjudaSugestoes`, `ChatAjudaEntrada`).
   - Remoção completa da mensagem bloqueante antiga (`"Descreva o problema sem endereços, telefones ou credenciais."`) e do exemplo sem contexto (`"Ex. Meu link de cadastro expirou"`), oferecendo sugestões rápidas reais da agenda e fluxo assistido.

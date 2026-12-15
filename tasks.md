@@ -33,7 +33,7 @@
 - [x] T39 · Orquestrar aplicação, Worker, banco e RabbitMQ no Compose, sem chaves na demonstração. Cobrir fluxos com xUnit, Moq/FluentAssertions, Vitest e teste integrado.
 
 - [x] T40 · Verificar a outbox sem broker. A API aceitou com HTTP 202, o Mailpit permaneceu vazio e o Worker entregou uma mensagem após iniciar o RabbitMQ. O token recebido passou na verificação com HTTP 200.
-- [ ] T41 · Provisionar broker privado, Worker e chaves persistentes no Railway. Confirmar cadastro e recuperação em caixa externa após ativar a fila.
+- T41 · Evolução opcional fora da entrega atual. A fila e o Worker rodam no Compose. No Railway, o Brevo entrega os links via HTTPS. Se a fila for adotada na nuvem, provisionar broker privado, Worker e chaves persistentes e repetir o aceite da seção 8.1.
 
 - [x] T42 · Completar o RAG com índice Gemini versionado, fusão de rankings e recuperação textual sem chaves.
 - [x] T43 · Validar códigos exatos, corpus, privacidade, fallback, persistência do índice e adaptação HTTP com provedores simulados.

@@ -49,7 +49,7 @@ A aplicação é um monólito modular. O ASP.NET Core serve a API e o Vue na mes
 | Padrões de projeto e organização do código | Controller HTTP, serviços, repositório com interface e DI nativa, organizados por módulo. [Mapa de responsabilidades](docs/arquitetura.md#padrões-no-código) |
 | EF Core e bibliotecas auxiliares | EF Core com migrations para [SQLite](src/Agenda.Api/Infraestrutura/Migracoes) e [PostgreSQL](src/Agenda.Api/Infraestrutura/MigracoesPostgres). Dapper lê e AutoMapper projeta contatos. FluentValidation valida as entradas. [Consultas](src/Agenda.Api/Contatos/ConsultasDeContatos.cs) · [Validações](src/Agenda.Api/Infraestrutura/ValidarContratos.cs) |
 | Swagger | OpenAPI no ambiente local, com suporte a JWT Bearer. [Configuração](src/Agenda.Api/Program.cs) · [Swagger local](http://localhost:8080/swagger) |
-| Cobertura de backend | xUnit com testes de regras, comandos e integração HTTP. Nesta revisão, **45 aprovações**, **61,90% de linhas** e **53,51% de ramos** no relatório Coverlet. A avaliação com Gemini real roda separadamente. [Suíte](testes/Agenda.Testes) |
+| Cobertura de backend | xUnit com testes de regras, comandos e integração HTTP. Nesta revisão, **45 aprovações**, **62,07% de linhas** e **53,57% de ramos** no relatório Coverlet. A avaliação com Gemini real roda separadamente. [Suíte](testes/Agenda.Testes) |
 | Componentização no frontend | Formulário, tabela, busca e confirmação de exclusão separados, com seletor de DDI e controles reutilizáveis. [Contatos](src/agenda-web/src/components/contatos) · [Telefone](src/agenda-web/src/components/telefone) |
 
 | Diferencial | Onde verificar |
@@ -57,7 +57,7 @@ A aplicação é um monólito modular. O ASP.NET Core serve a API e o Vue na mes
 | CQRS | [Comandos EF Core](src/Agenda.Api/Contatos/ComandosDeContatos.cs) · [Consultas Dapper](src/Agenda.Api/Contatos/ConsultasDeContatos.cs) |
 | Autenticação e segurança | JWT revogável, antiforgery, isolamento por usuário e recuperação de senha. [Testes de contatos](testes/Agenda.Testes/FluxoDeContatos.cs) · [Testes de cadastro e sessão](testes/Agenda.Testes/FluxoDeCadastro.cs) |
 | RabbitMQ | Broker, outbox e Worker com envio local para o Mailpit. [Docker Compose](docker-compose.yml) · [Evidência de recuperação da fila](tasks.md#continuação-da-revisão-sdd) |
-| Testes de frontend | **22 testes** com Vitest, incluindo contatos, DDI e chat. O GitHub Actions também executa o roteiro de navegador em Compose, com SQLite e PostgreSQL. [Suíte Vue](src/agenda-web/src/__tests__) · [Execução de referência](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49602441887) |
+| Testes de frontend | **22 testes** com Vitest, incluindo contatos, DDI e chat. O GitHub Actions também executa o roteiro de navegador em Compose, com SQLite e PostgreSQL. [Suíte Vue](src/agenda-web/src/__tests__) · [Execução de referência](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49615849604) |
 | Dockerfile | Build multi-stage de Vue e .NET, com execução como usuário sem privilégios. [Dockerfile](Dockerfile) |
 
 ### Manter a demonstração online após o Trial

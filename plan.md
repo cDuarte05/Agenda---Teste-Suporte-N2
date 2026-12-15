@@ -1,6 +1,32 @@
 # Plano SDD · Agenda telefônica
 
-**Estado** — proposta para aprovação. A implementação depende da aprovação deste plano e de [tasks.md](tasks.md). A fonte dos requisitos é [spec.md](spec.md).
+## Revisão das seções 5 a 10 · Aguardando aprovação
+
+Esta revisão parte da versão implementada descrita abaixo. O cadastro usa Identity e `EnviadorSmtp`, com Mailpit no Compose e configuração `Email__*`. Contatos já têm chave estrangeira `ProprietarioId`, vinculada ao id do Identity. `PerfilDaAgenda` já guarda nome e país do telefone do cadastro, e `TabelaDeContatos.vue` usa iniciais e mostra hoje o número canônico. Preservar o cadastro, a autenticação por cookie e o recorte por usuário.
+
+### SMTP transacional
+
+Substituir o adaptador de e-mail atual por **MailKit** atrás de `IEnviadorDeEmail`. Mapear `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURITY` e `APP_BASE_URL` em opções validadas. Documentar as variáveis no `.env.example` com valores locais de exemplo e campos de credencial vazios. Manter a configuração antiga como fallback durante a transição e dar precedência às novas variáveis.
+
+No Compose de demonstração, manter Mailpit e `APP_BASE_URL=http://localhost:8080`. No ambiente público, usar SMTP transacional autenticado por TLS, remetente verificado e URL pública HTTPS. Configurar o provedor de envio e publicar a aplicação são pré-requisitos do teste com caixa de e-mail real. Aceite em duas etapas, com verificação automatizada no Mailpit e entrega observada em uma caixa externa autorizada. Preservar o contrato de verificação da versão atual para esta revisão.
+
+### Perfil, contatos e preferências
+
+Usar o `userId` da sessão no servidor para toda leitura e escrita. Representá-lo com as chaves existentes `ProprietarioId` e `UsuarioId`. Adicionar migration para preferências e mídias do usuário, com valores iniciais neutros e criação sob demanda para contas antigas. Restaurar contatos e preferências ao entrar. Limpar dados exibidos e imagens em cache no logout. Testar isolamento com duas contas, inclusive em links diretos de mídia.
+
+| Contrato proposto | Responsabilidade |
+|---|---|
+| `GET /api/perfil` e `PUT /api/perfil` | Consultar e editar nome e telefone com DDI. E-mail verificado fica somente para leitura. |
+| `PUT /api/perfil/senha` | Trocar senha via Identity com confirmação da senha atual. Renovar a sessão após sucesso. |
+| `GET /api/perfil/preferencias` e `PUT /api/perfil/preferencias` | Restaurar e salvar tema e papel de parede predefinido ou personalizado. |
+| `PUT` e `DELETE /api/perfil/avatar`, `/api/perfil/papel-de-parede` e `/api/contatos/{id}/avatar` | Substituir ou remover imagens com autorização por proprietário. Enviar arquivo binário em multipart. |
+| `GET /api/midias/{id}` | Servir mídia privada por id opaco, com verificação de propriedade. A lista de contatos devolve apenas referência ao avatar. |
+
+Implementar aba **Meu Perfil** na barra inferior móvel e no menu lateral de desktop. Compartilhar `CampoTelefone.vue`, seletor de imagem, prévia e utilitário Canvas. Comprimir avatar de contato e perfil a até 256 × 256 px e aproximadamente 50 KB, e papel de parede a até 1280 px no maior lado e aproximadamente 150 KB. Começar em qualidade 0,75 em WebP com alternativa JPEG. Reduzir qualidade ou dimensões até caber no limite. Validar tipo real, dimensões e tamanho no servidor. Guardar binários em registros de mídia separados das consultas da lista. Carregar avatares sob demanda e recorrer às iniciais na ausência de foto. Exibir papel de parede com camada de contraste e opção de restaurar o padrão.
+
+Centralizar a máscara de apresentação no utilitário de telefone existente. Usar DDI e metadados do país para mostrar os números já salvos na lista e nos detalhes disponíveis, preservando o valor canônico de chamada. Reutilizar a lógica na edição e prever apresentação legível para registros legados de formato inesperado.
+
+## Histórico da primeira implementação
 
 ## 1. Inspeção do estado atual
 

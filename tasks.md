@@ -1,5 +1,23 @@
 # Tarefas SDD · Agenda telefônica
 
+## Revisão das seções 5 a 10 · Aguardando aprovação
+
+Estas tarefas dependem da confirmação desta revisão e de [plan.md](plan.md).
+
+| ID | Depende de | Tarefa | Verificação |
+|---|---|---|---|
+| T15 | Aprovação | Adotar MailKit no adaptador SMTP e documentar `SMTP_*` e `APP_BASE_URL` em `.env.example`. | Opções locais e públicas são validadas. Nenhuma credencial real entra no repositório. |
+| T16 | T15 | Integrar o transporte ao Compose e à configuração pública. | Receber mensagem no Mailpit. Com provedor e caixa externa autorizados, receber mensagem real e completar o cadastro pelo link HTTPS. |
+| T17 | Aprovação | Versionar preferências e mídias na base e preservar os vínculos de perfil e contatos com Identity. | Aplicar migration sobre banco existente e criar perfis antigos sob demanda. Verificar que a segunda conta não lê mídias ou preferências da primeira. |
+| T18 | T17 | Expor edição de perfil, senha e preferências a partir da sessão. | Atualizar nome e telefone, rejeitar senha atual incorreta e restaurar preferências após logout e novo login. |
+| T19 | Aprovação | Implementar o utilitário compartilhado de compressão Canvas. | Verificar dimensões, limite em bytes, WebP/JPEG, erro para imagem inválida e preservação da proporção. |
+| T20 | T17, T19 | Implementar envio, leitura e remoção de avatares e papel de parede. | Confirmar autorização, validação de binários, substituição da imagem e listagem sem payload binário. |
+| T21 | T18, T20 | Integrar “Meu Perfil”, seleção de papéis de parede e avatares. | Exercitar navegação mobile e desktop, prévia, iniciais, troca de fundo, contraste e restauração do padrão. |
+| T22 | Aprovação | Reutilizar o formatador de telefone na exibição de contatos existentes. | Verificar números brasileiros fixos e móveis, um país internacional e link de chamada canônico. |
+| T23 | T16, T21, T22 | Validar o fluxo integrado e atualizar o README. | Validar 360/375/430 px, persistência de contatos e preferências após login e reinício, isolamento entre contas e os resultados de SMTP local e externo. |
+
+## Histórico da primeira implementação
+
 **Estado** — plano aprovado e implementação publicada. O [pipeline de aceite](https://github.com/cDuarte05/Agenda---Teste-Suporte-N2/actions/runs/49430340573) validou a versão implementada.
 
 | ID | Dependência | Tarefa | Verificação |

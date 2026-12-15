@@ -85,7 +85,7 @@
 
 - **Preservação Integral do Backend:** Manter intactos todos os controllers, serviços, banco de dados, migrations e contratos de API existentes (`9a14d2f`), adicionando apenas um controller pontual e autocontido para o fluxo de **"Esqueci a senha"**.
 - **Leveza e Performance Máxima:**
-  - Remover bibliotecas de UI pesadas (PrimeVue e temas externos) e usar componentes Vue 3 nativos com CSS modular leve e transições apenas em `transform` e `opacity`.
+  - Utilizar **PrimeVue 4 (`primevue`)** + **`@primeuix/themes` (Aura)** com imports individuais por componente (tree-shaking), tema customizado (`definePreset`) e CSS modular leve com transições apenas em `transform` e `opacity`.
   - Compressão obrigatória no cliente (`<canvas>`): avatares até `256x256px` (`<= 50 KB`) e papéis de parede até `1280px` (`<= 150 KB`).
   - Busca instantânea com debounce (`250ms`), paginação e `defineAsyncComponent` (lazy loading) para modais, perfil e chat.
 - **Coerência Total no Tema Escuro:**
@@ -99,7 +99,7 @@
 ## 13. Critérios de Aceitação da Refatoração Front-end
 
 - [x] Backend original e 35 testes existentes preservados integralmente (adição apenas do endpoint pontual `RecuperacaoDeSenhaController.cs`).
-- [x] Frontend sem PrimeVue, bundle leve (`101.29 kB` gzip principal + chunks lazy), Mobile-First (`360px`–`430px`, alvos `>= 44px`, zero scroll horizontal, `inputMode="tel"`), busca com debounce (`250ms`) e lazy loading (`defineAsyncComponent`).
+- [x] Frontend com **PrimeVue 4 + Aura customizado**, tree-shaking por componente (`173.41 kB` gzip principal + chunks lazy), Mobile-First (`360px`–`430px`, alvos `>= 44px`, zero scroll horizontal, `inputMode="tel"`), busca com debounce (`250ms`) e lazy loading (`defineAsyncComponent`).
 - [x] Coerência absoluta no tema escuro em todos os controles (`<select>`, `<option>`, `<input>`, `<textarea>`, modais, bottom sheets, scrollbars) e camada de contraste legível (`backdrop-filter: blur(8px)`) sobre papéis de parede.
 - [x] Seletor de DDI (digitação e rolagem) + máscara em tempo real e na listagem de contatos (`+55 (19) 99999-9999`).
 - [x] Aba "Meu Perfil" e compressão `<canvas>` (`<= 256px / 50 KB` e `<= 1280px / 150 KB`) funcionais.

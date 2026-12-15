@@ -5,12 +5,12 @@
 | ID | Depende de | Tarefa | Estado | Verificação |
 |---|---|---|---|---|
 | T24 | — | Sincronizar retroativamente `spec.md`, `plan.md` e `tasks.md` com os commits até `9a14d2f` e planejar a refatoração front-end. | Concluída | Commit `df7c9c6` (`chore(sdd)`). |
-| T25 | T24 | Remover PrimeVue e estruturar Design System CSS (`tokens.css`, `base.css`, `wallpapers.css`) Mobile-First com tema escuro coerente em todos os controles e camada de contraste nos papéis de parede. | Concluída | `color-scheme: dark`, `<select>`, `<option>`, modais e scrollbars escuros validados; commit `1fedd81`. |
-| T26 | T25 | Criar serviço HTTP (`services/api.ts`), composables (`useDebounce`, `useTema`), componentes UI nativos (`ui/`), layout (`layout/`) e telas de Acesso/Cadastro. | Concluída | Bundle reduzido sem PrimeVue; commit `1fedd81`. |
+| T25 | T24 | Configurar **PrimeVue 4 + `@primeuix/themes` (Aura)** com `definePreset` e `darkModeSelector: '.tema-escuro'` + Design System CSS (`tokens.css`, `base.css`, `wallpapers.css`) com tema escuro coerente em todos os controles. | Concluída | `color-scheme: dark`, tokens `--p-*`, `Select`, `Dialog`, `Popover`, `<select>`, `<option>` e scrollbars escuros validados. |
+| T26 | T25 | Criar serviço HTTP (`services/api.ts`), composables (`useDebounce`, `useTema`), wrappers PrimeVue (`ui/`), layout (`layout/`) e telas de Acesso/Cadastro. | Concluída | Tree-shaking por componente + bundle leve em Vite. |
 | T27 | T26 | Refatorar `utils/telefone.ts`, `SeletorDdi.vue`, `CampoTelefone.vue`, `utils/imagens.ts` e `SeletorDeImagem.vue` (DDI por digitação/rolagem, máscara `+55 (19) 99999-9999`, compressão `<canvas>`). | Concluída | Avatares `<= 256px / 50 KB` e papéis `<= 1280px / 150 KB`; commit `5bb909e`. |
 | T28 | T27 | Refatorar gestão de Contatos (`useContatos`, busca com debounce, `ListaDeContatos`, `FormularioDeContato`, `EntradaDeContatoPorFrase`) e `MeuPerfil.vue` com lazy loading. | Concluída | Chunks async separados no Vite build; commit `5bb909e`. |
 | T29 | T28 | Adicionar endpoint pontual `RecuperacaoDeSenhaController.cs` (sem alterar arquivos existentes do backend) e implementar fluxo `RecuperarSenha.vue` + Widget de Chat Flutuante (`components/ajuda/`). | Concluída | 35/35 testes backend intactos; chat estilo IFConnect sem bloqueios falsos; commit `5771d50`. |
-| T30 | T29 | Criar suíte completa de testes front-end em Vitest (`telefone`, `SeletorDdi`, `Contatos`, `ChatAjuda`, `TemaERecuperacao`). | Concluída | 20/20 testes Vitest aprovados e `npm run build` limpo; commit `f02b0b5`. |
+| T30 | T29 | Criar suíte completa de testes front-end em Vitest com PrimeVue (`telefone`, `SeletorDdi`, `Contatos`, `ChatAjuda`, `TemaERecuperacao`). | Concluída | 20/20 testes Vitest aprovados e `npm run build` limpo (`279db14`). |
 | T31 | T30 | Redigir `docs/ARCHITECTURE.md`, `docs/UX-DESIGN.md` e atualizar `README.md`, `spec.md`, `plan.md` e `tasks.md` com métricas finais. | Concluída | Documentação completa, builds/testes revalidados e commits locais semânticos sem push. |
 
 ---

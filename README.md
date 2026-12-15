@@ -2,13 +2,13 @@
 
 [Abrir a agenda publicada](https://agenda-teste-suporte-n2-production.up.railway.app/) · [Publicação com Railway, Supabase e Brevo](docs/publicacao.md)
 
-Agenda telefônica com **ASP.NET Core (.NET 10)** e **Vue 3 + TypeScript**, projetada para máxima leveza, fluidez Mobile-First e coerência absoluta no tema escuro. Cada usuário gerencia seus contatos com DDI e máscara automática, personaliza foto e papel de parede com compressão no navegador, conta com recuperação de senha por e-mail e utiliza um widget flutuante de ajuda contextual.
+Agenda telefônica com **ASP.NET Core (.NET 10)** e **Vue 3 + TypeScript + PrimeVue 4 (`@primeuix/themes` Aura)**, projetada com foco em leveza, fluidez Mobile-First e coerência absoluta no tema escuro. Cada usuário gerencia seus contatos com DDI e máscara automática, personaliza foto e papel de parede com compressão no navegador, conta com recuperação de senha por e-mail e utiliza um widget flutuante de ajuda contextual.
 
 ---
 
 ## Destaques da Arquitetura e UI/UX
 
-- **Leveza extrema no Front-end:** Interface Vue 3 pura sem bibliotecas pesadas de UI, CSS modular com tokens semânticos (`tokens.css`, `base.css`, `wallpapers.css`), busca com debounce (`250ms`) e carregamento sob demanda (`defineAsyncComponent`) para modais, perfil, recuperação de senha e chat.
+- **PrimeVue 4 + Leveza no Front-end:** Componentes PrimeVue 4 (`Button`, `InputText`, `Select`, `Dialog`, `Popover`, `Textarea`, `Message`) com tema Aura customizado (`definePreset`), imports individuais (tree-shaking), CSS modular (`tokens.css`, `base.css`, `wallpapers.css`), busca com debounce (`250ms`) e carregamento sob demanda (`defineAsyncComponent`) para modais, perfil, recuperação de senha e chat.
 - **Mobile-First → Desktop:** Projetada para `360px`–`430px` (alvos mínimos de `44px`, zero scroll horizontal, `inputMode="tel"`, navegação inferior com `safe-area-inset-bottom`) com escala progressiva para tablet e desktop.
 - **Tema Escuro 100% Coerente:** `color-scheme: dark` e estilização completa de `<input>`, `<textarea>`, `<select>`, `<option>`, modais, bottom sheets e barras de rolagem (`scrollbar-color`), além de camada de contraste (`backdrop-filter`) sobre papéis de parede.
 - **Telefone com DDI e Máscara:** Seletor interativo por digitação de código/país ou rolagem (Bottom Sheet no mobile / Popover no desktop), máscara na digitação e na listagem (`+55 (19) 99999-9999`).

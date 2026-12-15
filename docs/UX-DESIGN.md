@@ -4,14 +4,14 @@
 
 Uma agenda telefônica precisa abrir instantaneamente em qualquer aparelho. Para atingir esse objetivo:
 
-1. **Zero frameworks de UI pesados:** A remoção de bibliotecas externas permitiu construir componentes Vue 3 nativos com CSS modular enxuto (`15.98 kB` CSS bruto / `4.25 kB` gzip na base).
+1. **PrimeVue 4 com Tree-Shaking e Tema Aura Customizado:** Uso exclusivo de imports por componente (`primevue/button`, `primevue/inputtext`, `primevue/select`, `primevue/dialog`, `primevue/popover`, `primevue/message`, `primevue/textarea`) e CSS modular enxuto (`14.65 kB` CSS bruto / `3.98 kB` gzip na base).
 2. **Code Splitting por `defineAsyncComponent`:** Fluxos secundários só são baixados quando o usuário os abre:
-   - `ModalExclusaoContato`: `1.09 kB` (`0.58 kB` gzip)
+   - `ModalExclusaoContato`: `1.09 kB` (`0.59 kB` gzip)
    - `SeletorDeImagem`: `2.06 kB` (`1.11 kB` gzip)
-   - `FormularioDeContato`: `3.75 kB` (`1.78 kB` gzip)
+   - `FormularioDeContato`: `3.76 kB` (`1.77 kB` gzip)
    - `RecuperarSenha`: `4.27 kB` (`1.65 kB` gzip)
-   - `MeuPerfil`: `6.23 kB` (`2.43 kB` gzip)
-   - `ChatAjudaPainel`: `8.68 kB` (`3.71 kB` gzip) + `3.61 kB` CSS (`1.05 kB` gzip)
+   - `MeuPerfil`: `6.25 kB` (`2.43 kB` gzip)
+   - `ChatAjudaPainel`: `13.79 kB` (`5.25 kB` gzip) + `3.61 kB` CSS (`1.05 kB` gzip)
 3. **Filtro instantâneo sem engasgos:** `BarraDeBuscaContatos.vue` usa debounce de `250ms` (`useDebounce`) para evitar rajadas de requisições durante a digitação.
 4. **Animações leves:** Apenas `transform` e `opacity`, respeitando `@media (prefers-reduced-motion: reduce)`.
 
@@ -33,8 +33,8 @@ Uma agenda telefônica precisa abrir instantaneamente em qualquer aparelho. Para
 ## 3. Coerência Total no Tema Escuro e Papéis de Parede
 
 - **Tema Escuro Sem Exceções (`tokens.css` + `base.css`):**
-  - `useTema` alterna `.tema-escuro` e `document.documentElement.style.colorScheme = 'dark' | 'light'`.
-  - Todos os elementos nativos — `<input>`, `<textarea>`, `<select>`, `<option>`, `<optgroup>`, `::placeholder`, `::file-selector-button` — recebem explicitamente `--bg-control`, `--bg-surface-elevated` e `--text-primary` escuros, evitando caixas de seleção com fundo branco estourado.
+  - `useTema` alterna `.tema-escuro` e `document.documentElement.style.colorScheme = 'dark' | 'light'`, acionando também o `darkModeSelector: '.tema-escuro'` do PrimeVue.
+  - Todos os componentes PrimeVue (`.p-select`, `.p-select-overlay`, `.p-dialog`, `.p-popover`, `.p-inputtext`, `.p-textarea`) e controles nativos (`<input>`, `<textarea>`, `<select>`, `<option>`, `<optgroup>`, `::placeholder`, `::file-selector-button`) recebem tokens `--p-*` e variáveis semânticas escuras, evitando caixas de seleção ou overlays com fundo branco estourado.
   - Barras de rolagem usam `scrollbar-color` e `::-webkit-scrollbar` alinhados aos tokens do tema ativo.
 - **Papéis de Parede com Camada de Contraste (`wallpapers.css`):**
   - Os fundos `padrao`, `aurora`, `areia`, `trama` e `personalizado` recebem scrim calibrado claro/escuro e painéis translúcidos (`--bg-surface-glass` + `backdrop-filter: blur(8px)`), garantindo leitura nítida dos contatos sobre qualquer imagem.

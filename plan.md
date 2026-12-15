@@ -6,7 +6,7 @@ Esta fase realiza uma refatoração estrutural completa da camada de **Front-end
 
 ### 1. Princípio de Leveza e Remoção de Dependências Pesadas
 
-- **Remoção do PrimeVue (`primevue`, `@primeuix/themes`):** Substituição por um conjunto coeso de componentes UI próprios em Vue 3 (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseModal`, `BaseAlert`, `AvatarBadge`), eliminando peso de JavaScript/CSS de terceiros e garantindo controle absoluto sobre o tema escuro em controles nativos.
+- **PrimeVue 4 + `@primeuix/themes` (Aura customizado):** Integração via `definePreset(Aura, ...)` em `main.ts` com `darkModeSelector: '.tema-escuro'`, imports individuais por componente para tree-shaking e wrappers coesos (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseModal`, `BaseAlert`) com controle absoluto dos tokens `--p-*` no tema escuro.
 - **Carregamento sob demanda (`defineAsyncComponent`):** Módulos secundários (`FormularioDeContato`, `ModalExclusaoContato`, `MeuPerfil`, `RecuperarSenha`, painel interno do `ChatAjudaFlutuante`) carregam em chunks separados somente quando abertos.
 - **Busca com debounce (`250ms`) e paginação:** Filtro instantâneo em `BarraDeBuscaContatos.vue` sem re-renderizações desnecessárias ou rajadas de requisições.
 - **Compressão obrigatória via `<canvas>`:**
@@ -17,7 +17,7 @@ Esta fase realiza uma refatoração estrutural completa da camada de **Front-end
 
 ```text
 src/
-├── main.ts
+│   ├── main.ts             # Configura PrimeVue 4 + Aura customizado (.tema-escuro) e estilos base
 ├── Agenda.vue
 ├── styles/
 │   ├── tokens.css          # Tokens semânticos claro/escuro + color-scheme
@@ -33,7 +33,7 @@ src/
 │   ├── useTema.ts          # Estado de tema/papel de parede, color-scheme e limpeza no logout
 │   └── useContatos.ts      # Estado paginado de contatos, busca e CRUD
 └── components/
-    ├── ui/                 # BaseButton, BaseInput, BaseSelect, BaseModal, BaseAlert, AvatarBadge
+    ├── ui/                 # Wrappers PrimeVue (BaseButton, BaseInput, BaseSelect, BaseModal, BaseAlert) + AvatarBadge
     ├── layout/             # CabecalhoDaAplicacao, NavegacaoPrincipal
     ├── auth/               # AcessoDaAgenda, CadastroDaAgenda, RecuperarSenha
     ├── telefone/           # SeletorDdi (bottom sheet mobile / popover desktop), CampoTelefone

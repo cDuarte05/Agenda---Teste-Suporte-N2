@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-A **Agenda telefônica** combina um backend ASP.NET Core (.NET 10) com persistência EF Core (SQLite ou PostgreSQL) e uma camada Front-end refatorada em **Vue 3 + TypeScript**, projetada sem dependências pesadas de UI para abrir instantaneamente em dispositivos móveis e desktops.
+A **Agenda telefônica** combina um backend ASP.NET Core (.NET 10) com persistência EF Core (SQLite ou PostgreSQL) e uma camada Front-end refatorada em **Vue 3 + TypeScript + PrimeVue 4 (`@primeuix/themes` Aura)**, projetada com imports granulares (tree-shaking), lazy loading e CSS modular para abrir instantaneamente em dispositivos móveis e desktops.
 
 ```mermaid
 flowchart LR
@@ -25,7 +25,7 @@ flowchart LR
 
 | Diretório / Arquivo | Responsabilidade |
 |---|---|
-| `main.ts` | Ponto de entrada enxuto; carrega estilos base e monta `Agenda.vue` sem bibliotecas de UI externas. |
+| `main.ts` | Configura o **PrimeVue 4** com `definePreset(Aura, ...)` (`darkModeSelector: '.tema-escuro'`), importa o Design System CSS e monta `Agenda.vue`. |
 | `Agenda.vue` | Orquestrador principal de estado de sessão (`iniciando`, `acesso`, `cadastro`, `recuperar`, `agenda`), navegação por abas e carregamento sob demanda (`defineAsyncComponent`). |
 | `styles/tokens.css` | Tokens semânticos para tema claro (`color-scheme: light`) e escuro (`color-scheme: dark`). |
 | `styles/base.css` | Layout Mobile-First (`360px` → `641px` → `900px`), alvos de toque `>= 44px`, estilização consistente de controles nativos e scrollbars. |
@@ -39,7 +39,7 @@ flowchart LR
 
 ### Árvore de Componentes (`src/agenda-web/src/components/`)
 
-- `ui/`: `BaseButton.vue`, `BaseInput.vue`, `BaseSelect.vue`, `BaseModal.vue` (`dialog` e `sheet`), `BaseAlert.vue`, `AvatarBadge.vue`.
+- `ui/`: Wrappers desacoplados sobre PrimeVue 4 (`BaseButton.vue`, `BaseInput.vue`, `BaseSelect.vue`, `BaseModal.vue`, `BaseAlert.vue`) e `AvatarBadge.vue`.
 - `layout/`: `CabecalhoDaAplicacao.vue`, `NavegacaoPrincipal.vue`.
 - `auth/`: `AcessoDaAgenda.vue`, `CadastroDaAgenda.vue`, `RecuperarSenha.vue` (lazy).
 - `telefone/`: `SeletorDdi.vue`, `CampoTelefone.vue`.

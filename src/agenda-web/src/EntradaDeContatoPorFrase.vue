@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import Message from 'primevue/message'
-import { solicitar, type DadosContato } from './api'
+import BaseAlert from './components/ui/BaseAlert.vue'
+import BaseButton from './components/ui/BaseButton.vue'
+import { solicitar, type DadosContato } from './services/api'
 
 const props = defineProps<{ desabilitada: boolean }>()
 const emitir = defineEmits<{ preencher: [DadosContato] }>()
@@ -31,12 +30,18 @@ async function preencher() {
     <summary>Preencher por frase</summary>
     <div class="campo">
       <label for="frase-contato">Descreva o contato</label>
-      <InputText id="frase-contato" v-model="frase" maxlength="400"
+      <input
+        id="frase-contato"
+        v-model="frase"
+        maxlength="400"
         placeholder="Adicione Henrique com telefone (11) 98765-4321 e e-mail henrique@example.com"
-        :disabled="desabilitada || ocupado" @keydown.enter.prevent="preencher" />
-      <Button label="Preencher formulário" type="button" severity="secondary" :loading="ocupado"
-        :disabled="desabilitada || !frase.trim()" @click="preencher" />
-      <Message v-if="erro" severity="error">{{ erro }}</Message>
+        :disabled="desabilitada || ocupado"
+        @keydown.enter.prevent="preencher"
+      />
+      <BaseButton variant="secondary" :loading="ocupado" :disabled="desabilitada || !frase.trim()" @click="preencher">
+        Preencher formulário
+      </BaseButton>
+      <BaseAlert v-if="erro" severity="error">{{ erro }}</BaseAlert>
     </div>
   </details>
 </template>

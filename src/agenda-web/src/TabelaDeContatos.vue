@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from 'primevue/button'
-import type { Contato } from './api'
+import BaseButton from './components/ui/BaseButton.vue'
+import type { Contato } from './services/api'
 import { exibirTelefone } from './telefone'
 import { urlDaMidia } from './imagens'
 defineProps<{ contatos: Contato[] }>()
@@ -20,8 +20,8 @@ const emitir = defineEmits<{ editar: [Contato]; excluir: [Contato] }>()
       </div>
       <a class="telefone" :href="'tel:' + contato.telefone">{{ exibirTelefone(contato.telefone, contato.paisTelefone) }}</a>
       <div class="acoes">
-        <Button label="Editar" text size="small" :aria-label="'Editar ' + contato.nome" @click="emitir('editar', contato)" />
-        <Button label="Excluir" severity="danger" text size="small" :aria-label="'Excluir ' + contato.nome" @click="emitir('excluir', contato)" />
+        <BaseButton variant="ghost" size="sm" :aria-label="'Editar ' + contato.nome" @click="emitir('editar', contato)">Editar</BaseButton>
+        <BaseButton variant="ghost" size="sm" :aria-label="'Excluir ' + contato.nome" @click="emitir('excluir', contato)">Excluir</BaseButton>
       </div>
     </li>
   </ul>

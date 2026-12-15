@@ -1,0 +1,67 @@
+.fundo-padrao {
+  background-color: var(--bg-app);
+}
+
+.fundo-aurora {
+  background-color: #dceeff;
+  background-image: linear-gradient(135deg, #cde5ff 0%, #d3f1de 58%, #eef7f4 100%);
+}
+
+.fundo-areia {
+  background-color: #f2e5d2;
+  background-image: linear-gradient(160deg, #f5ead9 0%, #ead6bb 100%);
+}
+
+.fundo-trama {
+  background-color: #eef5f2;
+  background-image: radial-gradient(#9cb9ab 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.fundo-personalizado {
+  background-color: var(--bg-app);
+  background-image: linear-gradient(rgba(242, 246, 245, 0.72), rgba(242, 246, 245, 0.84)), var(--papel);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.tema-escuro.fundo-aurora {
+  background-color: #10242d;
+  background-image: linear-gradient(135deg, #132d42 0%, #113429 58%, #0f1b1a 100%);
+}
+
+.tema-escuro.fundo-areia {
+  background-color: #2c241b;
+  background-image: linear-gradient(160deg, #32281e 0%, #1f1913 100%);
+}
+
+.tema-escuro.fundo-trama {
+  background-color: #101918;
+  background-image: radial-gradient(#344f46 1px, #101918 1px);
+  background-size: 14px 14px;
+}
+
+.tema-escuro.fundo-personalizado {
+  background-color: #0f1716;
+  background-image: linear-gradient(rgba(12, 20, 19, 0.76), rgba(12, 20, 19, 0.88)), var(--papel);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.fundo-aurora .painel,
+.fundo-areia .painel,
+.fundo-trama .painel,
+.fundo-personalizado .painel,
+.fundo-aurora .cabecalho,
+.fundo-areia .cabecalho,
+.fundo-trama .cabecalho,
+.fundo-personalizado .cabecalho,
+.fundo-aurora .navegacao-agenda,
+.fundo-areia .navegacao-agenda,
+.fundo-trama .navegacao-agenda,
+.fundo-personalizado .navegacao-agenda {
+  background-color: var(--bg-surface-glass);
+  backdrop-filter: blur(8px);
+}

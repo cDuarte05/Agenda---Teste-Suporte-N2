@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
+import BaseButton from './components/ui/BaseButton.vue'
+import BaseInput from './components/ui/BaseInput.vue'
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max'
 import EntradaDeContatoPorFrase from './EntradaDeContatoPorFrase.vue'
 import CampoTelefone from './CampoTelefone.vue'
 import SeletorDeImagem from './SeletorDeImagem.vue'
 import { deTelefone, telefoneCanonico } from './telefone'
-import type { Contato, DadosContato } from './api'
+import type { Contato, DadosContato } from './services/api'
 
 const props = defineProps<{
   inicial: (DadosContato & Partial<Pick<Contato, 'avatarId'>>) | null
@@ -42,23 +42,26 @@ const campos = [
   })">
     <EntradaDeContatoPorFrase v-if="!inicial" :desabilitada="salvando" @preencher="preencher" />
     <p v-if="revisao" role="status">Revise os campos antes de salvar.</p>
-    <div v-for="campo in campos" :key="campo.nome" class="campo">
-      <label :for="campo.nome">{{ campo.rotulo }}</label>
-      <InputText :id="campo.nome" v-model="dados[campo.nome]" :type="campo.tipo"
-        :placeholder="campo.exemplo" :maxlength="campo.maximo" :invalid="!!erros[campo.nome]"
-        :aria-describedby="erros[campo.nome] ? 'erro-' + campo.nome : undefined"
-        :disabled="salvando" required />
-      <small v-if="erros[campo.nome]" :id="'erro-' + campo.nome" class="erro" role="alert">
-        {{ erros[campo.nome].join(' ') }}
-      </small>
-    </div>
+    <BaseInput
+      v-for="campo in campos"
+      :id="campo.nome"
+      :key="campo.nome"
+      v-model="dados[campo.nome]"
+      :label="campo.rotulo"
+      :type="campo.tipo"
+      :placeholder="campo.exemplo"
+      :maxlength="campo.maximo"
+      :erro="erros[campo.nome]?.join(' ')"
+      :disabled="salvando"
+      required
+    />
     <CampoTelefone id="telefone" v-model="telefone" :erro="erros.telefone?.join(' ')" :desabilitado="salvando" />
     <SeletorDeImagem id="avatar-contato" titulo="Foto do contato (opcional)" uso="avatar" :atual="inicial?.avatarId"
       :desabilitado="salvando" @selecionar="arquivo => emitir('imagem', arquivo)" @remover="emitir('imagem', null)"
       @processar="valor => preparandoFoto = valor" />
     <div class="acoes">
-      <Button label="Cancelar" severity="secondary" text type="button" :disabled="salvando" @click="emitir('cancelar')" />
-      <Button label="Salvar contato" type="submit" :loading="salvando" :disabled="preparandoFoto" />
+      <BaseButton variant="ghost" :disabled="salvando" @click="emitir('cancelar')">Cancelar</BaseButton>
+      <BaseButton type="submit" :loading="salvando" :disabled="preparandoFoto">Salvar contato</BaseButton>
     </div>
   </form>
 </template>

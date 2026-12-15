@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import Message from 'primevue/message'
+import BaseAlert from './components/ui/BaseAlert.vue'
+import BaseButton from './components/ui/BaseButton.vue'
+import BaseInput from './components/ui/BaseInput.vue'
 import CampoTelefone from './CampoTelefone.vue'
 import SeletorDeImagem from './SeletorDeImagem.vue'
-import { solicitar, type Perfil, type Preferencias } from './api'
+import { solicitar, type Perfil, type Preferencias } from './services/api'
 import { deTelefone, type NumeroDeTelefone } from './telefone'
 
 const props = defineProps<{ preferencias: Preferencias }>()
@@ -73,18 +73,18 @@ onMounted(() => executar(carregar))
 <template>
   <section class="perfil-agenda">
     <h1>Meu Perfil</h1>
-    <Message v-if="erro" severity="error">{{ erro }}</Message>
+    <BaseAlert v-if="erro" severity="error">{{ erro }}</BaseAlert>
     <p v-if="aviso" role="status">{{ aviso }}</p>
     <p v-if="!perfil && ocupado" role="status">Carregando perfil…</p>
-    <Button v-if="!perfil && erro" label="Tentar novamente" @click="executar(carregar)" />
+    <BaseButton v-if="!perfil && erro" @click="executar(carregar)">Tentar novamente</BaseButton>
     <template v-if="perfil">
       <div class="painel secao-perfil">
         <h2>Dados pessoais</h2>
         <form class="formulario" @submit.prevent="salvarPerfil">
-          <div class="campo"><label for="perfil-nome">Nome</label><InputText id="perfil-nome" v-model="perfil.nome" required maxlength="120" /></div>
-          <div class="campo"><label for="perfil-email">E-mail</label><InputText id="perfil-email" :model-value="perfil.email" readonly /></div>
+          <BaseInput id="perfil-nome" v-model="perfil.nome" label="Nome" required maxlength="120" />
+          <BaseInput id="perfil-email" :model-value="perfil.email" label="E-mail" readonly />
           <CampoTelefone id="perfil-telefone" v-model="telefone" />
-          <Button label="Salvar perfil" type="submit" :loading="ocupado" />
+          <BaseButton type="submit" :loading="ocupado">Salvar perfil</BaseButton>
         </form>
         <SeletorDeImagem id="avatar-perfil" titulo="Foto de perfil" uso="avatar" :atual="perfil.avatarId"
           :desabilitado="ocupado" @selecionar="arquivo => midia('avatar', arquivo)" @remover="midia('avatar')" />
@@ -97,7 +97,7 @@ onMounted(() => executar(carregar))
             <option value="padrao">Padrão</option><option value="aurora">Aurora</option><option value="areia">Areia</option>
             <option value="trama">Trama</option><option v-if="aparencia.papelDeParedeId" value="personalizado">Minha imagem</option>
           </select></div>
-          <Button label="Salvar aparência" type="submit" :loading="ocupado" />
+          <BaseButton type="submit" :loading="ocupado">Salvar aparência</BaseButton>
         </form>
         <SeletorDeImagem id="papel-personalizado" titulo="Imagem de fundo personalizada" uso="papel" :atual="aparencia.papelDeParedeId"
           :desabilitado="ocupado" @selecionar="arquivo => midia('papel-de-parede', arquivo)" @remover="midia('papel-de-parede')" />
@@ -105,9 +105,9 @@ onMounted(() => executar(carregar))
       <div class="painel secao-perfil">
         <h2>Segurança</h2>
         <form class="formulario" @submit.prevent="alterarSenha">
-          <div class="campo"><label for="senha-atual">Senha atual</label><InputText id="senha-atual" v-model="senhaAtual" type="password" autocomplete="current-password" required /></div>
-          <div class="campo"><label for="senha-nova">Nova senha</label><InputText id="senha-nova" v-model="senhaNova" type="password" autocomplete="new-password" minlength="8" required /></div>
-          <Button label="Alterar senha" type="submit" :loading="ocupado" />
+          <BaseInput id="senha-atual" v-model="senhaAtual" label="Senha atual" type="password" autocomplete="current-password" required />
+          <BaseInput id="senha-nova" v-model="senhaNova" label="Nova senha" type="password" autocomplete="new-password" minlength="8" required />
+          <BaseButton type="submit" :loading="ocupado">Alterar senha</BaseButton>
         </form>
       </div>
     </template>

@@ -1,9 +1,7 @@
 import { createApp } from 'vue'
-import PrimeVue from 'primevue/config'
-import Aura from '@primeuix/themes/aura'
 import Agenda from './Agenda.vue'
-import './estilo.css'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/wallpapers.css'
 
-createApp(Agenda)
-  .use(PrimeVue, { theme: { preset: Aura, options: { darkModeSelector: '.agenda-escura' } } })
-  .mount('#app')
+createApp(Agenda).mount('#app')

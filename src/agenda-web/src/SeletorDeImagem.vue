@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue'
-import Button from 'primevue/button'
+import BaseButton from './components/ui/BaseButton.vue'
 import { comprimirImagem, urlDaMidia, type UsoDaImagem } from './imagens'
 
 const props = defineProps<{ id: string; titulo: string; uso: UsoDaImagem; atual?: string | null; desabilitado?: boolean }>()
@@ -47,6 +47,6 @@ function remover() {
     <input :id="id" type="file" accept="image/jpeg,image/png,image/webp" :disabled="processando || desabilitado" @change="selecionar" />
     <small v-if="processando" role="status">Preparando imagem…</small>
     <small v-if="erro" class="erro" role="alert">{{ erro }}</small>
-    <Button v-if="previa || atual" type="button" label="Remover imagem" text severity="secondary" :disabled="processando || desabilitado" @click="remover" />
+    <BaseButton v-if="previa || atual" variant="ghost" :disabled="processando || desabilitado" @click="remover">Remover imagem</BaseButton>
   </div>
 </template>

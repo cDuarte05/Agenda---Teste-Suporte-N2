@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --bg-app: #f2f6f5;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-glass: rgba(255, 255, 255, 0.88);
+  --bg-subtle: #edf4f1;
+  --bg-control: #ffffff;
+  --bg-control-hover: #f5f9f8;
+  --bg-control-disabled: #eef3f1;
+  --bg-selection: #e3f3ec;
+
+  --text-primary: #122724;
+  --text-secondary: #435c56;
+  --text-muted: #5c756f;
+  --text-selection: #0f4736;
+
+  --border-subtle: #d8e5e1;
+  --border-control: #829c95;
+
+  --accent: #17634b;
+  --accent-hover: #12503c;
+  --accent-text: #ffffff;
+  --accent-soft: #e3f3ec;
+  --focus-ring: #17634b;
+
+  --danger: #b4233b;
+  --danger-soft: #fdecef;
+  --danger-border: #f2bcc5;
+  --danger-text: #971c31;
+
+  --info-bg: #e9f4f0;
+  --info-border: #b7dbce;
+  --info-text: #124837;
+
+  --backdrop: rgba(12, 24, 22, 0.56);
+  --scrollbar-thumb: #a9beb7;
+  --scrollbar-track: #edf3f1;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.85rem;
+  --radius-lg: 1.15rem;
+  --shadow-sm: 0 2px 8px rgba(16, 42, 36, 0.06);
+  --shadow-md: 0 10px 28px rgba(16, 42, 36, 0.1);
+  --shadow-lg: 0 18px 44px rgba(10, 28, 24, 0.18);
+}
+
+:root.tema-escuro {
+  color-scheme: dark;
+
+  --bg-app: #0f1716;
+  --bg-surface: #162220;
+  --bg-surface-elevated: #1c2b28;
+  --bg-surface-glass: rgba(20, 31, 29, 0.88);
+  --bg-subtle: #1f302d;
+  --bg-control: #111b19;
+  --bg-control-hover: #1b2a27;
+  --bg-control-disabled: #172321;
+  --bg-selection: #204438;
+
+  --text-primary: #edf6f3;
+  --text-secondary: #b8cfc8;
+  --text-muted: #8fa9a2;
+  --text-selection: #c2f5df;
+
+  --border-subtle: #2b3f3b;
+  --border-control: #4e6b64;
+
+  --accent: #38b88a;
+  --accent-hover: #2ea278;
+  --accent-text: #061b13;
+  --accent-soft: #1a3b30;
+  --focus-ring: #74e4b8;
+
+  --danger: #ff7c8f;
+  --danger-soft: #3a1921;
+  --danger-border: #6e2b39;
+  --danger-text: #ffb4bf;
+
+  --info-bg: #17322a;
+  --info-border: #2e5c4e;
+  --info-text: #bcefd9;
+
+  --backdrop: rgba(4, 9, 8, 0.74);
+  --scrollbar-thumb: #405a54;
+  --scrollbar-track: #111b19;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.56);
+}

@@ -21,6 +21,14 @@ Abra a [agenda local](http://localhost:8080) e entre com `analista@example.com` 
 3. Consulte `EMAIL_JA_CADASTRADO` na Ajuda, abra o **KB-001** e siga o roteiro de triagem do conflito. [Procedimento N2](docs/suporte/kb-001-email-duplicado.md)
 4. No Compose, saia e abra **Esqueci minha senha**. Solicite o link, abra-o no Mailpit, defina e confirme a nova senha. O link vence em 15 minutos e tem uso único.
 
+## Capturas da agenda
+
+Lista com contatos fictícios na demonstração local.
+
+![Agenda telefônica com quatro contatos fictícios, busca e ações de edição e exclusão](docs/capturas/agenda-lista.png)
+
+[Seletor de DDI no celular](docs/capturas/agenda-mobile-ddi.png) · [Chat com trecho da base de suporte](docs/capturas/agenda-chat-fontes.png)
+
 ## Padrões arquiteturais
 
 A aplicação é um monólito modular. O ASP.NET Core serve a API e o Vue na mesma origem. O backend organiza os módulos por responsabilidade, como Contatos, Autenticação, Perfis e Ajuda. [Diagrama e mapa do código](docs/arquitetura.md)
@@ -73,7 +81,11 @@ Com o Compose em execução, abra outro terminal na raiz e rode o teste da Ajuda
 pwsh -NoProfile -File scripts/testar-rag.ps1
 ```
 
-Guarde as imagens da interface e as capturas do terminal em [docs/capturas/](docs/capturas/). O índice lista nomes de arquivos e exemplos para exibir as imagens aqui no README. Use dados fictícios e oculte tokens, credenciais e e-mails reais.
+A imagem abaixo apresenta a saída real do roteiro no PowerShell com o Compose em execução, sem chaves de IA. O teste encontrou os artigos KB-001, KB-004 e KB-007 e retornou `sem-fontes` para uma pergunta fora do escopo.
+
+![Saída do PowerShell com três consultas que encontram artigos e uma pergunta fora do escopo](docs/capturas/powershell-rag.png)
+
+[Índice das capturas](docs/capturas/)
 
 ### Cadastro e recuperação na agenda publicada
 

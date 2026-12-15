@@ -1,19 +1,10 @@
 # Capturas da agenda
 
-Salve as capturas nesta pasta. Use nomes em minúsculas com hífens e exporte em PNG ou WebP. Use contatos fictícios e recorte informações alheias à aplicação.
+As capturas da interface foram feitas em uma instância local do Docker Compose com contatos fictícios. O teste da Ajuda rodou na mesma instância, sem chaves de IA.
 
-| Arquivo sugerido | Conteúdo da captura |
+| Arquivo | Conteúdo da captura |
 | --- | --- |
-| `agenda-lista.webp` | Lista de contatos com a busca preenchida e o resultado filtrado. |
-| `agenda-mobile-ddi.webp` | Formulário em tela estreita com o seletor de DDI aberto. |
-| `agenda-chat-fontes.webp` | Resposta da Ajuda com uma fonte expandida ou formulário preenchido a partir da frase. |
-| `swagger-contatos.webp` | Rotas de contatos no Swagger. Oculte o token de autorização. |
-| `powershell-rag.png` | Comando `pwsh -NoProfile -File scripts/testar-rag.ps1` e a saída com os IDs de fonte. |
-| `powershell-backend.png` | Resultado de `dotnet test --collect "XPlat Code Coverage"` com a contagem de testes. |
-
-Depois de adicionar os arquivos, cole estas linhas no README da raiz para exibir as duas capturas. Use links de texto para as demais se quiser manter a página curta.
-
-```markdown
-![Lista de contatos da agenda](docs/capturas/agenda-lista.webp)
-![Teste da Ajuda no PowerShell com os artigos citados](docs/capturas/powershell-rag.png)
-```
+| [agenda-lista.png](agenda-lista.png) | Lista de contatos, busca e ações de edição e exclusão. |
+| [agenda-mobile-ddi.png](agenda-mobile-ddi.png) | Seletor de país aberto em tela de 390 px, com filtro pelo DDI compartilhado `+1`. |
+| [agenda-chat-fontes.png](agenda-chat-fontes.png) | Ajuda da agenda com um trecho do KB-004 expandido. |
+| [powershell-rag.png](powershell-rag.png) | Saída real de `scripts/testar-rag.ps1` renderizada como imagem. A porta alternativa `18228` isolou a instância do teste. |

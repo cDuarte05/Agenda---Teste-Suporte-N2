@@ -16,14 +16,14 @@ namespace Agenda.Api.Infraestrutura.Migracoes
                 table: "PerfisDaAgenda",
                 type: "TEXT",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: "padrao");
 
             migrationBuilder.AddColumn<string>(
                 name: "Tema",
                 table: "PerfisDaAgenda",
                 type: "TEXT",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: "claro");
 
             migrationBuilder.CreateTable(
                 name: "Midias",

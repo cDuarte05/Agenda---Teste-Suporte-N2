@@ -84,9 +84,13 @@ public sealed class PerfilController(BancoDaAgenda banco, UserManager<IdentityUs
     {
         var perfil = await banco.PerfisDaAgenda.FindAsync([UsuarioId], cancelamento);
         var imagem = await IdDaMidia("papel", cancelamento);
-        var papel = perfil?.PapelDeParede ?? "padrao";
-        return Ok(new { tema = perfil?.Tema ?? "claro", papelDeParede = papel == "personalizado" && imagem is null
-            ? "padrao" : papel, papelDeParedeId = imagem });
+        var papel = perfil?.PapelDeParede switch
+        {
+            "personalizado" when imagem is not null => "personalizado",
+            "aurora" or "areia" or "trama" => perfil.PapelDeParede,
+            _ => "padrao"
+        };
+        return Ok(new { tema = perfil?.Tema == "escuro" ? "escuro" : "claro", papelDeParede = papel, papelDeParedeId = imagem });
     }
 
     [HttpPut("preferencias")]

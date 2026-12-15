@@ -9,6 +9,26 @@ namespace Agenda.Testes;
 public sealed class MigracaoDeTelefone
 {
     [Fact]
+    public async Task PerfilExistenteRecebePreferenciasPadrao()
+    {
+        await using var conexao = new SqliteConnection("Data Source=:memory:");
+        await conexao.OpenAsync();
+        var opcoes = new DbContextOptionsBuilder<BancoDaAgenda>().UseSqlite(conexao).Options;
+        await using var banco = new BancoDaAgenda(opcoes);
+        await banco.GetService<IMigrator>().MigrateAsync("20261215002434_CadastrarComVerificacaoEddi");
+        await banco.Database.ExecuteSqlRawAsync("""
+            INSERT INTO AspNetUsers (Id, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+            VALUES ('dono', 1, 0, 0, 0, 0);
+            INSERT INTO PerfisDaAgenda (UsuarioId, Nome, PaisTelefone) VALUES ('dono', 'Ana', 'BR');
+            """);
+        await banco.Database.MigrateAsync();
+        var perfil = await banco.PerfisDaAgenda.SingleAsync();
+        Assert.Equal("Ana", perfil.Nome);
+        Assert.Equal("claro", perfil.Tema);
+        Assert.Equal("padrao", perfil.PapelDeParede);
+    }
+
+    [Fact]
     public async Task PreservaContatoAoAtualizarBancoAnterior()
     {
         await using var conexao = new SqliteConnection("Data Source=:memory:");
